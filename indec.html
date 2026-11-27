@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LimeNails Studio — Agendamento Manicure & Pedicure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lodo: {
+              dark: '#222F1E',
+              base: '#2B3A26',
+              card: '#354A2F',
+              hover: '#3F5838',
+              border: '#4D6B44'
+            },
+            limao: {
+              DEFAULT: '#A3E635',
+              vibrant: '#84CC16',
+              light: '#BEF264',
+              glow: 'rgba(163, 230, 53, 0.25)'
+            }
+          },
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #2B3A26;
+      color: #FFFFFF;
+      font-family: 'Poppins', sans-serif;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #222F1E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4D6B44;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A3E635;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-lodo-base text-white selection:bg-limao selection:text-lodo-dark">
+
+  <!-- Cabeçalho / Seletor de Perfil -->
+  <header class="sticky top-0 z-40 bg-lodo-dark/95 backdrop-blur-md border-b border-lodo-border shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-limao flex items-center justify-center text-lodo-dark shadow-md shadow-limao/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z"/>
+            <path d="M12 22c-4.97 0-9-4.03-9-9 4.97 0 9 4.03 9 9Z"/>
+            <path d="M12 13V2"/>
+            <path d="m8 6 4-4 4 4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-1.5">
+            Lime<span class="text-limao">Nails</span> Studio
+          </h1>
+          <p class="text-xs text-white/70">Manicure, Pedicure & Nail Design</p>
+        </div>
+      </div>
+
+      <!-- Alternador Cliente / ADM -->
+      <nav class="flex bg-lodo-base p-1.5 rounded-xl border border-lodo-border w-full sm:w-auto">
+        <button id="btn-mode-client" onclick="switchMode('client')" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Área da Cliente
+        </button>
+        <button id="btn-mode-admin" onclick="requestAdminMode()" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Área ADM
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== ÁREA DA CLIENTE ==================== -->
+    <section id="view-client" class="space-y-6">
+      
+      <!-- Sub-navegação Cliente -->
+      <div class="flex gap-3 border-b border-lodo-border pb-4">
+        <button id="tab-new-booking" onclick="switchClientTab('booking')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition">
+          <span class="w-2 h-2 rounded-full bg-limao"></span>
+          Novo Agendamento
+        </button>
+        <button id="tab-my-bookings" onclick="switchClientTab('agenda')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition">
+          Minha Agenda
+          <span id="client-agenda-badge" class="px-2 py-0.5 text-xs rounded-full bg-limao text-lodo-dark font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Aba 1: Novo Agendamento -->
+      <div id="client-booking-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Seleção de Serviços -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <span class="text-limao">1.</span> Escolha os Serviços
+                </h2>
+                <p class="text-xs text-white/70">Selecione um ou mais procedimentos desejados</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-lodo-dark text-limao border border-limao/30">
+                Catálogo Ativo
+              </span>
+            </div>
+
+            <div id="client-services-list" class="space-y-3">
+              <!-- Serviços renderizados via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulário de Data, Hora e Dados -->
+        <div class="lg:col-span-5 space-y-4">
+          <form id="booking-form" onsubmit="handleCreateBooking(event)" class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl space-y-5">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <span class="text-limao">2.</span> Data, Horário & Dados
+              </h2>
+              <p class="text-xs text-white/70">Preencha para confirmar sua reserva</p>
+            </div>
+
+            <!-- Escolha de Data -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-limao mb-1.5">Data do Atendimento</label>
+              <input type="date" id="booking-date" required onchange="renderTimeSlots()" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none transition" />
+            </div>
+
+            <!-- Grade de Horários -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-limao mb-1.5">Horários Disponíveis</label>
+              <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                <!-- Horários gerados via JS -->
+              </div>
+              <input type="hidden" id="selected-time" required />
+            </div>
+
+            <!-- Dados da Cliente -->
+            <div class="space-y-3 pt-2 border-t border-lodo-border">
+              <div>
+                <label class="block text-xs font-medium text-white/90 mb-1">Seu Nome Completo</label>
+                <input type="text" id="client-name" required placeholder="Ex: Maria Oliveira" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-white/90 mb-1">WhatsApp / Telefone</label>
+                <input type="tel" id="client-phone" required placeholder="(00) 90000-0000" oninput="maskPhone(this)" maxlength="15" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Resumo do Pedido -->
+            <div class="bg-lodo-dark/80 rounded-xl p-4 border border-lodo-border space-y-2">
+              <div class="flex justify-between text-xs text-white/70">
+                <span>Serviços selecionados:</span>
+                <span id="summary-count" class="font-semibold text-white">0 itens</span>
+              </div>
+              <div class="flex justify-between text-xs text-white/70">
+                <span>Duração estimada:</span>
+                <span id="summary-duration" class="font-semibold text-white">0 min</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-lodo-border">
+                <span class="text-sm font-semibold text-white">Total Estimado:</span>
+                <span id="summary-total" class="text-xl font-bold text-limao">R$ 0,00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-sm uppercase tracking-wide shadow-lg shadow-limao/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Confirmar Agendamento
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Aba 2: Minha Agenda (Cliente) -->
+      <div id="client-agenda-panel" class="hidden space-y-4">
+        <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white">Meus Horários Agendados</h2>
+              <p class="text-xs text-white/70">Consulte seus atendimentos marcados no estúdio</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="search-client-agenda" oninput="renderClientAgenda()" placeholder="Filtrar por nome ou telefone..." class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-white/40 outline-none" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-limao absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+          </div>
+
+          <div id="client-bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Cards da cliente via JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== ÁREA DO ADMINISTRADOR (ADM) ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      
+      <!-- Resumo Rápido ADM -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-lodo-card rounded-2xl p-4 border border-lodo-border flex items-center justify-between">
+          <div>
+            <p class="text-xs text-white/70">Total de Agendamentos</p>
+            <p id="adm-stat-bookings" class="text-2xl font-bold text-limao mt-0.5">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-lodo-dark flex items-center justify-center text-limao border border-lodo-border">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-lodo-card rounded-2xl p-4 border border-lodo-border flex items-center justify-between">
+          <div>
+            <p class="text-xs text-white/70">Faturamento Previsto</p>
+            <p id="adm-stat-revenue" class="text-2xl font-bold text-white mt-0.5">R$ 0,00</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-lodo-dark flex items-center justify-center text-limao border border-lodo-border">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-lodo-card rounded-2xl p-4 border border-lodo-border flex items-center justify-between">
+          <div>
+            <p class="text-xs text-white/70">Serviços no Catálogo</p>
+            <p id="adm-stat-services" class="text-2xl font-bold text-limao mt-0.5">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-lodo-dark flex items-center justify-center text-limao border border-lodo-border">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M2 12h20"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Gestão de Agendamentos (ADM) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-limao"></span>
+                  Agenda Geral das Clientes
+                </h2>
+                <p class="text-xs text-white/70">Ordem cronológica — gerencie ou exclua horários marcados</p>
+              </div>
+            </div>
+
+            <div id="admin-bookings-list" class="space-y-3">
+              <!-- Lista de agendamentos ADM via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestão de Serviços (ADM) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl space-y-5">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-limao"></span>
+                Gerenciar Serviços
+              </h2>
+              <p class="text-xs text-white/70">Adicione novos procedimentos ou remova existentes</p>
+            </div>
+
+            <!-- Formulário Inserir Serviço -->
+            <form id="add-service-form" onsubmit="handleAddService(event)" class="bg-lodo-dark/70 p-4 rounded-xl border border-lodo-border space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-limao">+ Inserir Novo Serviço</p>
+              <div>
+                <label class="block text-xs text-white/80 mb-1">Nome do Serviço</label>
+                <input type="text" id="service-name" required placeholder="Ex: Spa dos Pés" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-white/80 mb-1">Preço (R$)</label>
+                  <input type="number" id="service-price" required min="1" step="0.01" placeholder="45.00" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-white/80 mb-1">Duração (min)</label>
+                  <input type="number" id="service-duration" required min="10" step="5" placeholder="45" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>
+                </svg>
+                Cadastrar Serviço
+              </button>
+            </form>
+
+            <!-- Lista de Serviços Cadastrados -->
+            <div class="space-y-2.5">
+              <p class="text-xs font-semibold text-white/80">Serviços Disponíveis na Vitrine:</p>
+              <div id="admin-services-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                <!-- Serviços ADM via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Acesso ADM -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="text-limao">🔒</span> Acesso Restrito ADM
+        </h3>
+        <button onclick="closeAdminModal()" class="text-white/60 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-white/80">Digite a senha do painel administrativo para gerenciar agendamentos e serviços.</p>
+      <div class="bg-lodo-dark/80 px-3 py-2 rounded-lg border border-lodo-border text-xs text-limao">
+        Senha padrão de demonstração: <strong class="underline">1234</strong>
+      </div>
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
+        <input type="password" id="admin-password-input" placeholder="Digite a senha (1234)" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-lodo-dark text-white/80 hover:text-white text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold">Entrar no ADM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Container de Notificações (Toast) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-lodo-border bg-lodo-dark py-4 text-center text-xs text-white/60">
+    LimeNails Studio &copy; 2026 — Sistema de Agendamento Inteligente
+  </footer>
+
+  <script>
+    // ==================== DADOS INICIAIS E STORAGE ====================
+    const STORAGE_KEYS = {
+      SERVICES: 'limenails_services_v1',
+      BOOKINGS: 'limenails_bookings_v1'
+    };
+
+    const DEFAULT_SERVICES = [
+      { id: 'srv-1', name: 'Manicure Simples (Cutilagem + Esmaltação)', price: 35.00, duration: 45 },
+      { id: 'srv-2', name: 'Pedicure Completa', price: 40.00, duration: 50 },
+      { id: 'srv-3', name: 'Combo Pé & Mão Tradicional', price: 68.00, duration: 90 },
+      { id: 'srv-4', name: 'Alongamento Unhas em Gel', price: 130.00, duration: 120 },
+      { id: 'srv-5', name: 'Banho de Gel + Nail Art', price: 85.00, duration: 75 }
+    ];
+
+    const AVAILABLE_HOURS = ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30'];
+
+    let services = [];
+    let bookings = [];
+    let selectedServiceIds = new Set();
+    let isAdminAuthenticated = false;
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      setDefaultDate();
+      renderAll();
+    });
+
+    function loadData() {
+      const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
+      const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+
+      if (savedServices) {
+        services = JSON.parse(savedServices);
+      } else {
+        services = [...DEFAULT_SERVICES];
+        saveServices();
+      }
+
+      if (savedBookings) {
+        bookings = JSON.parse(savedBookings);
+      } else {
+        bookings = [];
+        saveBookings();
+      }
+    }
+
+    function saveServices() {
+      localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+    }
+
+    function saveBookings() {
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+    }
+
+    function setDefaultDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const formatted = `${yyyy}-${mm}-${dd}`;
+      const dateInput = document.getElementById('booking-date');
+      dateInput.min = formatted;
+      dateInput.value = formatted;
+    }
+
+    // ==================== NAVEGAÇÃO ENTRE MODOS ====================
+    function switchMode(mode) {
+      const viewClient = document.getElementById('view-client');
+      const viewAdmin = document.getElementById('view-admin');
+      const btnClient = document.getElementById('btn-mode-client');
+      const btnAdmin = document.getElementById('btn-mode-admin');
+
+      if (mode === 'client') {
+        viewClient.classList.remove('hidden');
+        viewAdmin.classList.add('hidden');
+
+        btnClient.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
+        btnAdmin.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
+        renderAll();
+      } else {
+        viewClient.classList.add('hidden');
+        viewAdmin.classList.remove('hidden');
+
+        btnAdmin.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
+        btnClient.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
+        renderAdminView();
+      }
+    }
+
+    function requestAdminMode() {
+      if (isAdminAuthenticated) {
+        switchMode('admin');
+        return;
+      }
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-password-input').value;
+      if (pass === '1234') {
+        isAdminAuthenticated = true;
+        closeAdminModal();
+        switchMode('admin');
+        showToast('Acesso administrativo liberado!', 'success');
+      } else {
+        showToast('Senha incorreta! Use 1234.', 'error');
+      }
+    }
+
+    function switchClientTab(tab) {
+      const bookingPanel = document.getElementById('client-booking-panel');
+      const agendaPanel = document.getElementById('client-agenda-panel');
+      const tabBooking = document.getElementById('tab-new-booking');
+      const tabAgenda = document.getElementById('tab-my-bookings');
+
+      if (tab === 'booking') {
+        bookingPanel.classList.remove('hidden');
+        agendaPanel.classList.add('hidden');
+        tabBooking.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition';
+        tabAgenda.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition';
+      } else {
+        bookingPanel.classList.add('hidden');
+        agendaPanel.classList.remove('hidden');
+        tabAgenda.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition';
+        tabBooking.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition';
+        renderClientAgenda();
+      }
+    }
+
+    // ==================== ÁREA DA CLIENTE: LÓGICA ====================
+    function renderAll() {
+      renderClientServices();
+      renderTimeSlots();
+      updateBookingSummary();
+      renderClientAgenda();
+      renderAdminView();
+    }
+
+    function renderClientServices() {
+      const container = document.getElementById('client-services-list');
+      if (services.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-lodo-dark/50 rounded-xl border border-dashed border-lodo-border">
+            <p class="text-sm text-white/70">Nenhum serviço disponível no momento.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = services.map(srv => {
+        const isSelected = selectedServiceIds.has(srv.id);
+        return `
+          <div onclick="toggleServiceSelection('${srv.id}')" 
+               class="cursor-pointer rounded-xl p-4 border-2 transition-all duration-200 flex items-center justify-between gap-4 ${
+                 isSelected 
+                   ? 'bg-lodo-hover border-limao shadow-md shadow-limao/10' 
+                   : 'bg-lodo-dark/60 border-lodo-border hover:border-limao/50'
+               }">
+            <div class="flex items-center gap-3.5">
+              <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition ${
+                isSelected ? 'bg-limao border-limao text-lodo-dark' : 'border-white/40 bg-transparent'
+              }">
+                ${isSelected ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-white">${escapeHTML(srv.name)}</h3>
+                <span class="inline-flex items-center gap-1 text-xs text-white/70 mt-0.5">
+                  ⏱ ${srv.duration} min
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-base font-bold text-limao">${formatCurrency(srv.price)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleServiceSelection(id) {
+      if (selectedServiceIds.has(id)) {
+        selectedServiceIds.delete(id);
+      } else {
+        selectedServiceIds.add(id);
+      }
+      renderClientServices();
+      updateBookingSummary();
+    }
+
+    function updateBookingSummary() {
+      let total = 0;
+      let duration = 0;
+      let count = 0;
+
+      services.forEach(s => {
+        if (selectedServiceIds.has(s.id)) {
+          total += Number(s.price);
+          duration += Number(s.duration);
+          count++;
+        }
+      });
+
+      document.getElementById('summary-count').textContent = `${count} ${count === 1 ? 'serviço' : 'serviços'}`;
+      document.getElementById('summary-duration').textContent = `${duration} min`;
+      document.getElementById('summary-total').textContent = formatCurrency(total);
+    }
+
+    function renderTimeSlots() {
+      const dateVal = document.getElementById('booking-date').value;
+      const grid = document.getElementById('time-slots-grid');
+      const selectedInput = document.getElementById('selected-time');
+      
+      // Horários já ocupados nesta data
+      const bookedTimes = bookings
+        .filter(b => b.date === dateVal)
+        .map(b => b.time);
+
+      if (bookedTimes.includes(selectedInput.value)) {
+        selectedInput.value = '';
+      }
+
+      grid.innerHTML = AVAILABLE_HOURS.map(time => {
+        const isOccupied = bookedTimes.includes(time);
+        const isPicked = selectedInput.value === time;
+
+        if (isOccupied) {
+          return `
+            <button type="button" disabled title="Horário já reservado"
+              class="py-2 px-2 rounded-lg text-xs font-medium bg-lodo-dark/40 border border-lodo-border/40 text-white/30 line-through cursor-not-allowed">
+              ${time}
+            </button>
+          `;
+        }
+
+        return `
+          <button type="button" onclick="selectTimeSlot('${time}')"
+            class="py-2 px-2 rounded-lg text-xs font-semibold border transition ${
+              isPicked
+                ? 'bg-limao text-lodo-dark border-limao shadow-sm'
+                : 'bg-lodo-dark text-white border-lodo-border hover:border-limao'
+            }">
+            ${time}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTimeSlot(time) {
+      document.getElementById('selected-time').value = time;
+      renderTimeSlots();
+    }
+
+    function handleCreateBooking(e) {
+      e.preventDefault();
+
+      if (selectedServiceIds.size === 0) {
+        showToast('Selecione pelo menos 1 serviço!', 'error');
+        return;
+      }
+
+      const date = document.getElementById('booking-date').value;
+      const time = document.getElementById('selected-time').value;
+      const clientName = document.getElementById('client-name').value.trim();
+      const clientPhone = document.getElementById('client-phone').value.trim();
+
+      if (!time) {
+        showToast('Escolha um horário disponível!', 'error');
+        return;
+      }
+
+      // Verifica conflito de última hora
+      const conflict = bookings.some(b => b.date === date && b.time === time);
+      if (conflict) {
+        showToast('Este horário acabou de ser reservado.', 'error');
+        renderTimeSlots();
+        return;
+      }
+
+      const chosenServices = services.filter(s => selectedServiceIds.has(s.id));
+      const totalPrice = chosenServices.reduce((acc, s) => acc + Number(s.price), 0);
+      const totalDuration = chosenServices.reduce((acc, s) => acc + Number(s.duration), 0);
+
+      const newBooking = {
+        id: 'bk-' + Date.now(),
+        clientName,
+        clientPhone,
+        date,
+        time,
+        services: chosenServices.map(s => s.name),
+        totalPrice,
+        totalDuration,
+        createdAt: new Date().toISOString()
+      };
+
+      bookings.push(newBooking);
+      saveBookings();
+
+      // Resetar formulário parcialmente
+      selectedServiceIds.clear();
+      document.getElementById('selected-time').value = '';
+      document.getElementById('client-name').value = '';
+      document.getElementById('client-phone').value = '';
+
+      renderAll();
+      showToast('Agendamento confirmado com sucesso!', 'success');
+      switchClientTab('agenda');
+    }
+
+    function renderClientAgenda() {
+      const container = document.getElementById('client-bookings-list');
+      const badge = document.getElementById('client-agenda-badge');
+      const filter = (document.getElementById('search-client-agenda')?.value || '').toLowerCase();
+
+      badge.textContent = bookings.length;
+
+      const sorted = [...bookings]
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+        .filter(b => 
+          b.clientName.toLowerCase().includes(filter) || 
+          b.clientPhone.includes(filter)
+        );
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-10 bg-lodo-dark/50 rounded-xl border border-dashed border-lodo-border">
+            <p class="text-sm font-medium text-white/80">Nenhum agendamento encontrado.</p>
+            <p class="text-xs text-white/50 mt-1">Vá em "Novo Agendamento" para reservar seu horário.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sorted.map(bk => `
+        <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border hover:border-limao/60 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg bg-limao text-lodo-dark text-xs font-bold">
+                📅 ${formatDateBR(bk.date)} às ${bk.time}
+              </span>
+              <span class="text-xs font-semibold text-limao">${formatCurrency(bk.totalPrice)}</span>
+            </div>
+            <h4 class="font-bold text-white text-sm">${escapeHTML(bk.clientName)}</h4>
+            <p class="text-xs text-white/60 mb-2">📱 ${escapeHTML(bk.clientPhone)}</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(s)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between text-[11px] text-white/60">
+            <span>Duração: ~${bk.totalDuration} min</span>
+            <span class="text-limao font-medium">● Confirmado</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ÁREA DO ADMINISTRADOR: LÓGICA ====================
+    function renderAdminView() {
+      // Estatísticas
+      document.getElementById('adm-stat-bookings').textContent = bookings.length;
+      const totalRev = bookings.reduce((sum, b) => sum + Number(b.totalPrice), 0);
+      document.getElementById('adm-stat-revenue').textContent = formatCurrency(totalRev);
+      document.getElementById('adm-stat-services').textContent = services.length;
+
+      // Lista de Agendamentos (Ordem Cronológica)
+      const admBookingsContainer = document.getElementById('admin-bookings-list');
+      const sortedBookings = [...bookings].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      if (sortedBookings.length === 0) {
+        admBookingsContainer.innerHTML = `
+          <div class="text-center py-10 bg-lodo-dark/50 rounded-xl border border-dashed border-lodo-border">
+            <p class="text-sm text-white/70">Nenhuma cliente agendada no momento.</p>
+          </div>
+        `;
+      } else {
+        admBookingsContainer.innerHTML = sortedBookings.map(bk => `
+          <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-limao text-lodo-dark text-xs font-bold">
+                  ${formatDateBR(bk.date)} • ${bk.time}
+                </span>
+                <span class="text-sm font-bold text-white">${escapeHTML(bk.clientName)}</span>
+                <span class="text-xs text-white/70">(${escapeHTML(bk.clientPhone)})</span>
+              </div>
+              <p class="text-xs text-white/80">
+                <strong class="text-limao">Serviços:</strong> ${bk.services.map(escapeHTML).join(', ')}
+              </p>
+              <p class="text-xs text-white/60">
+                Valor: <strong class="text-white">${formatCurrency(bk.totalPrice)}</strong> • Duração: ${bk.totalDuration} min
+              </p>
+            </div>
+            <button onclick="deleteBooking('${bk.id}')" 
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+              Excluir Agendamento
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Lista de Serviços ADM
+      const admServicesContainer = document.getElementById('admin-services-list');
+      if (services.length === 0) {
+        admServicesContainer.innerHTML = `<p class="text-xs text-white/50 text-center py-4">Nenhum serviço cadastrado.</p>`;
+      } else {
+        admServicesContainer.innerHTML = services.map(srv => `
+          <div class="bg-lodo-dark rounded-xl p-3 border border-lodo-border flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-white">${escapeHTML(srv.name)}</p>
+              <p class="text-[11px] text-limao font-semibold">${formatCurrency(srv.price)} <span class="text-white/60 font-normal">• ${srv.duration} min</span></p>
+            </div>
+            <button onclick="deleteService('${srv.id}')" title="Excluir Serviço"
+              class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold transition flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              </svg>
+              Excluir
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function handleAddService(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('service-name');
+      const priceInput = document.getElementById('service-price');
+      const durationInput = document.getElementById('service-duration');
+
+      const newService = {
+        id: 'srv-' + Date.now(),
+        name: nameInput.value.trim(),
+        price: parseFloat(priceInput.value),
+        duration: parseInt(durationInput.value, 10)
+      };
+
+      services.push(newService);
+      saveServices();
+
+      nameInput.value = '';
+      priceInput.value = '';
+      durationInput.value = '';
+
+      renderAll();
+      showToast('Novo serviço adicionado ao catálogo!', 'success');
+    }
+
+    function deleteService(id) {
+      services = services.filter(s => s.id !== id);
+      selectedServiceIds.delete(id);
+      saveServices();
+      renderAll();
+      showToast('Serviço removido com sucesso.', 'info');
+    }
+
+    function deleteBooking(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      saveBookings();
+      renderAll();
+      showToast('Agendamento excluído.', 'info');
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    function formatCurrency(val) {
+      return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function maskPhone(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (v.length > 11) v = v.slice(0, 11);
+      if (v.length > 6) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      } else if (v.length > 2) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      } else if (v.length > 0) {
+        input.value = `(${v}`;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      let borderColor = 'border-limao';
+      let icon = '✅';
+      if (type === 'error') { borderColor = 'border-red-500'; icon = '⚠️'; }
+      if (type === 'info') { borderColor = 'border-limao-light'; icon = '🗑️'; }
+
+      toast.className = `toast-enter pointer-events-auto bg-lodo-dark text-white px-4 py-3 rounded-xl border-l-4 ${borderColor} shadow-2xl flex items-center gap-3 text-xs font-medium`;
+      toast.innerHTML = `<span class="text-base">${icon}</span><span>${escapeHTML(message)}</span>`;
+      
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
