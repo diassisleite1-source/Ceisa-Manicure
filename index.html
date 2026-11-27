@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LimeNails Studio — Agendamento Manicure & Pedicure</title>
+  <title>LimeNails Studio — Agendamento & Mensagens</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,25 +84,31 @@
           <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-1.5">
             Lime<span class="text-limao">Nails</span> Studio
           </h1>
-          <p class="text-xs text-white/70">Manicure, Pedicure & Nail Design</p>
+          <p id="db-status-label" class="text-xs text-white/70">Manicure, Pedicure &amp; Mensagens no App</p>
         </div>
       </div>
 
-      <!-- Alternador Cliente / ADM -->
-      <nav class="flex bg-lodo-base p-1.5 rounded-xl border border-lodo-border w-full sm:w-auto">
-        <button id="btn-mode-client" onclick="switchMode('client')" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-          </svg>
-          Área da Cliente
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-lodo-card border border-lodo-border text-limao hover:border-limao transition">
+          🔊 Som Ativo
         </button>
-        <button id="btn-mode-admin" onclick="requestAdminMode()" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          Área ADM
-        </button>
-      </nav>
+
+        <!-- Alternador Cliente / ADM -->
+        <nav class="flex bg-lodo-base p-1.5 rounded-xl border border-lodo-border flex-1 sm:flex-initial">
+          <button id="btn-mode-client" onclick="switchMode('client')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            Cliente
+          </button>
+          <button id="btn-mode-admin" onclick="requestAdminMode()" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            ADM
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -113,12 +119,9 @@
         <span class="font-bold text-limao">⏰ Horário Próximo:</span>
         <span id="upcoming-alert-text" class="text-white ml-1"></span>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="upcoming-alert-client-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
-          Alerta Cliente
-        </button>
-        <button id="upcoming-alert-adm-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao-light hover:bg-limao text-lodo-dark text-xs font-bold transition">
-          Alerta ADM
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="upcoming-alert-msg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+          Abrir Mensagens
         </button>
         <button type="button" onclick="dismissUpcomingAlert()" class="px-2.5 py-1.5 rounded-lg bg-lodo-card text-white/80 hover:text-white text-xs font-semibold">
           Fechar
@@ -149,7 +152,7 @@
               Realce a beleza das suas mãos e pés
             </h2>
             <p class="text-xs sm:text-sm text-white/85">
-              Escolha seus procedimentos abaixo, selecione o melhor horário e garanta sua vaga em segundos.
+              Agende seus serviços e fale direto com o estúdio aqui dentro do aplicativo.
             </p>
           </div>
         </div>
@@ -162,7 +165,7 @@
           Novo Agendamento
         </button>
         <button id="tab-my-bookings" onclick="switchClientTab('agenda')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition">
-          Minha Agenda
+          Minha Agenda &amp; Mensagens
           <span id="client-agenda-badge" class="px-2 py-0.5 text-xs rounded-full bg-limao text-lodo-dark font-bold">0</span>
         </button>
       </div>
@@ -196,9 +199,9 @@
           <form id="booking-form" onsubmit="handleCreateBooking(event)" class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl space-y-5">
             <div>
               <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                <span class="text-limao">2.</span> Data, Horário & Dados
+                <span class="text-limao">2.</span> Data, Horário &amp; Dados
               </h2>
-              <p class="text-xs text-white/70">Preencha para confirmar sua reserva</p>
+              <p class="text-xs text-white/70">Preencha para confirmar sua reserva no app</p>
             </div>
 
             <!-- Escolha de Data -->
@@ -223,16 +226,10 @@
                 <input type="text" id="client-name" required placeholder="Ex: Maria Oliveira" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-white/90 mb-1">WhatsApp / Telefone</label>
+                <label class="block text-xs font-medium text-white/90 mb-1">Telefone / Contato</label>
                 <input type="tel" id="client-phone" required placeholder="(00) 90000-0000" oninput="maskPhone(this)" maxlength="15" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
               </div>
             </div>
-
-            <!-- Opção de envio ao WhatsApp -->
-            <label class="flex items-center gap-2.5 bg-lodo-dark/70 p-3 rounded-xl border border-lodo-border cursor-pointer">
-              <input type="checkbox" id="auto-whatsapp-check" checked class="w-4 h-4 accent-[#A3E635] rounded cursor-pointer" />
-              <span class="text-xs text-white/90">Abrir WhatsApp do estúdio com confirmação ao agendar</span>
-            </label>
 
             <!-- Resumo do Pedido -->
             <div class="bg-lodo-dark/80 rounded-xl p-4 border border-lodo-border space-y-2">
@@ -265,8 +262,8 @@
         <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 class="text-lg font-bold text-white">Meus Horários Agendados</h2>
-              <p class="text-xs text-white/70">Consulte seus atendimentos marcados no estúdio</p>
+              <h2 class="text-lg font-bold text-white">Meus Horários &amp; Mensagens</h2>
+              <p class="text-xs text-white/70">Acompanhe seu horário, receba aviso sonoro e converse com o ADM</p>
             </div>
             <div class="relative w-full sm:w-64">
               <input type="text" id="search-client-agenda" oninput="renderClientAgenda()" placeholder="Filtrar por nome ou telefone..." class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-white/40 outline-none" />
@@ -329,11 +326,11 @@
       <!-- Configuração de Antecedência do Aviso -->
       <div class="bg-lodo-card rounded-2xl p-4 sm:p-5 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-white">Alerta de Horário Próximo (Cliente + ADM)</h3>
-          <p class="text-xs text-white/70">Avisa quando o horário estiver perto para enviar lembrete à cliente e ao ADM (84988251134).</p>
+          <h3 class="text-sm font-bold text-white">Avisos Sonoros &amp; Mensagens Internas</h3>
+          <p class="text-xs text-white/70">Toca som no ADM ao chegar agendamento/mensagem e toca som na Cliente quando o horário estiver próximo.</p>
         </div>
         <div class="flex items-center gap-2">
-          <label for="reminder-minutes-select" class="text-xs text-white/80">Avisar com:</label>
+          <label for="reminder-minutes-select" class="text-xs text-white/80">Antecedência:</label>
           <select id="reminder-minutes-select" onchange="updateReminderMinutes(this.value)" class="bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3 py-2 text-xs font-semibold text-limao outline-none">
             <option value="15">15 min antes</option>
             <option value="30" selected>30 min antes</option>
@@ -353,7 +350,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-limao"></span>
                   Agenda Geral das Clientes
                 </h2>
-                <p class="text-xs text-white/70">Ordem cronológica — gerencie ou exclua horários marcados</p>
+                <p class="text-xs text-white/70">Ordem cronológica — abra mensagens, gerencie ou exclua horários</p>
               </div>
             </div>
 
@@ -444,23 +441,60 @@
     </div>
   </div>
 
+  <!-- Modal de Mensagens Internas (Cliente <-> ADM) -->
+  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-lodo-border pb-3">
+        <div>
+          <h3 id="chat-modal-title" class="text-base font-bold text-white">Mensagens</h3>
+          <p id="chat-modal-subtitle" class="text-xs text-limao"></p>
+        </div>
+        <button onclick="closeChatModal()" class="text-white/60 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="chat-messages-box" class="bg-lodo-dark rounded-xl p-3 border border-lodo-border h-64 overflow-y-auto space-y-2.5 text-xs">
+        <!-- Mensagens renderizadas via JS -->
+      </div>
+
+      <form onsubmit="handleSendChatMessage(event)" class="flex gap-2">
+        <input type="text" id="chat-message-input" required placeholder="Escreva sua mensagem..." class="flex-1 bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/40 outline-none" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+          Enviar
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Container de Notificações (Toast) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- Rodapé -->
   <footer class="border-t border-lodo-border bg-lodo-dark py-4 text-center text-xs text-white/60">
-    LimeNails Studio &copy; 2026 — Sistema de Agendamento Inteligente
+    LimeNails Studio &copy; 2026 — Agendamento &amp; Mensagens no App
   </footer>
 
+  <!-- SDK do Firebase (Compatível com script padrão) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
-    // ==================== DADOS INICIAIS E STORAGE ====================
-    const STORAGE_KEYS = {
-      SERVICES: 'limenails_services_v2',
-      BOOKINGS: 'limenails_bookings_v2',
-      REMINDER_MIN: 'limenails_reminder_min_v1'
+    // ==================== CONFIGURAÇÃO DO FIREBASE (COLE OS DADOS DA SUA CONTA AQUI) ====================
+    const FIREBASE_CONFIG = {
+      apiKey: "SUA_API_KEY_AQUI",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJECT_ID",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
     };
 
-    const ADMIN_WHATSAPP_NUMBER = '5584988251134';
+    const STORAGE_KEYS = {
+      SERVICES: 'limenails_services_v3',
+      BOOKINGS: 'limenails_bookings_v3',
+      REMINDER_MIN: 'limenails_reminder_min_v1',
+      SOUND_ENABLED: 'limenails_sound_enabled_v1'
+    };
+
     const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80';
 
     const DEFAULT_SERVICES = [
@@ -503,62 +537,204 @@
 
     const AVAILABLE_HOURS = ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30'];
 
+    let db = null;
+    let useFirebase = false;
     let services = [];
     let bookings = [];
     let selectedServiceIds = new Set();
     let isAdminAuthenticated = false;
+    let currentMode = 'client';
+    let activeChatBookingId = null;
     let reminderMinutes = 30;
-    let notifiedBookingIds = new Set();
+    let soundEnabled = true;
+    let knownBookingIds = new Set();
+    let knownMessageCountByBooking = new Map();
+    let clientAlertedBookingIds = new Set();
 
-    // Inicialização
+    // ==================== INICIALIZAÇÃO & FIREBASE ====================
     document.addEventListener('DOMContentLoaded', () => {
-      loadData();
+      loadPreferences();
       setDefaultDate();
-      renderAll();
-      checkUpcomingBookings();
-      setInterval(checkUpcomingBookings, 60000);
+      initFirebaseOrLocal();
+      checkUpcomingClientAlert();
+      setInterval(checkUpcomingClientAlert, 30000);
     });
 
-    function loadData() {
-      const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
-      const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+    function loadPreferences() {
       const savedReminder = localStorage.getItem(STORAGE_KEYS.REMINDER_MIN);
-
       if (savedReminder) {
         reminderMinutes = Number(savedReminder) || 30;
         const selectEl = document.getElementById('reminder-minutes-select');
         if (selectEl) selectEl.value = String(reminderMinutes);
       }
 
-      if (savedServices) {
-        services = JSON.parse(savedServices);
-      } else {
-        services = [...DEFAULT_SERVICES];
-        saveServices();
+      const savedSound = localStorage.getItem(STORAGE_KEYS.SOUND_ENABLED);
+      if (savedSound !== null) {
+        soundEnabled = savedSound === 'true';
+      }
+      updateSoundButton();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, String(soundEnabled));
+      updateSoundButton();
+      if (soundEnabled) playAlertSound('adm');
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      btn.textContent = soundEnabled ? '🔊 Som Ativo' : '🔇 Som Mudo';
+    }
+
+    function isFirebaseConfigured() {
+      return Boolean(
+        FIREBASE_CONFIG &&
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.includes('SUA_API_KEY') &&
+        FIREBASE_CONFIG.projectId &&
+        !FIREBASE_CONFIG.projectId.includes('SEU_PROJECT_ID')
+      );
+    }
+
+    function initFirebaseOrLocal() {
+      const statusLabel = document.getElementById('db-status-label');
+      if (isFirebaseConfigured() && window.firebase) {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = firebase.firestore();
+          useFirebase = true;
+          statusLabel.textContent = 'Firebase Conectado • Mensagens & Agenda em Tempo Real';
+          subscribeFirestore();
+          return;
+        } catch (err) {
+          console.error('Erro ao iniciar Firebase:', err);
+          showToast('Falha ao conectar no Firebase. Usando armazenamento local.', 'error');
+        }
       }
 
-      if (savedBookings) {
-        bookings = JSON.parse(savedBookings);
-      } else {
-        bookings = [];
-        saveBookings();
+      useFirebase = false;
+      statusLabel.textContent = 'Modo Local Ativo • Cole seu FIREBASE_CONFIG no código';
+      const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
+      const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+
+      services = savedServices ? JSON.parse(savedServices) : [...DEFAULT_SERVICES];
+      if (!savedServices) localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+
+      bookings = savedBookings ? JSON.parse(savedBookings) : [];
+      syncKnownStates(bookings, true);
+      renderAll();
+    }
+
+    function subscribeFirestore() {
+      db.collection('services').onSnapshot(snap => {
+        if (snap.empty) {
+          DEFAULT_SERVICES.forEach(srv => {
+            db.collection('services').doc(srv.id).set(srv);
+          });
+          return;
+        }
+        services = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderClientServices();
+        updateBookingSummary();
+        renderAdminView();
+      });
+
+      db.collection('bookings').onSnapshot(snap => {
+        const latest = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        processIncomingUpdates(latest);
+        bookings = latest;
+        renderAll();
+      });
+    }
+
+    function syncKnownStates(list, initial = false) {
+      list.forEach(bk => {
+        knownBookingIds.add(bk.id);
+        const msgLen = Array.isArray(bk.messages) ? bk.messages.length : 0;
+        knownMessageCountByBooking.set(bk.id, msgLen);
+        if (initial) {
+          const target = parseBookingDateTime(bk);
+          if (target && target.getTime() <= Date.now()) {
+            clientAlertedBookingIds.add(bk.id);
+          }
+        }
+      });
+    }
+
+    function processIncomingUpdates(latestList) {
+      if (knownBookingIds.size === 0 && latestList.length > 0) {
+        syncKnownStates(latestList, false);
+        renderAll();
+        return;
+      }
+
+      let hasNewBookingForAdm = false;
+      let hasNewMessageForAdm = false;
+      let hasNewMessageForClient = false;
+
+      latestList.forEach(bk => {
+        const isNewBooking = !knownBookingIds.has(bk.id);
+        const msgs = Array.isArray(bk.messages) ? bk.messages : [];
+        const prevCount = knownMessageCountByBooking.get(bk.id) || 0;
+
+        if (isNewBooking) {
+          knownBookingIds.add(bk.id);
+          hasNewBookingForAdm = true;
+        } else if (msgs.length > prevCount) {
+          const addedMsgs = msgs.slice(prevCount);
+          addedMsgs.forEach(m => {
+            if (m.sender === 'client') hasNewMessageForAdm = true;
+            if (m.sender === 'admin') hasNewMessageForClient = true;
+          });
+        }
+
+        knownMessageCountByBooking.set(bk.id, msgs.length);
+      });
+
+      if (hasNewBookingForAdm) {
+        playAlertSound('adm');
+        showToast('Novo agendamento recebido no app!', 'success');
+      } else if (hasNewMessageForAdm && currentMode === 'admin') {
+        playAlertSound('adm');
+        showToast('Nova mensagem da cliente no app!', 'info');
+      } else if (hasNewMessageForClient && currentMode === 'client') {
+        playAlertSound('client');
+        showToast('Nova resposta do ADM na sua agenda!', 'info');
       }
     }
 
-    function saveServices() {
-      localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
-    }
+    // ==================== AVISOS SONOROS (WEB AUDIO API) ====================
+    function playAlertSound(type = 'adm') {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
 
-    function saveBookings() {
-      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
-    }
+        const notes = type === 'client' ? [659.25, 880] : [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
 
-    function updateReminderMinutes(val) {
-      reminderMinutes = Number(val) || 30;
-      localStorage.setItem(STORAGE_KEYS.REMINDER_MIN, String(reminderMinutes));
-      notifiedBookingIds.clear();
-      showToast(`Aviso configurado para ${reminderMinutes} min antes.`, 'info');
-      checkUpcomingBookings();
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.13);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.14);
+        });
+      } catch (e) {
+        // Ignora bloqueio de áudio antes da primeira interação do usuário
+      }
     }
 
     function setDefaultDate() {
@@ -572,95 +748,12 @@
       dateInput.value = formatted;
     }
 
-    // ==================== MENSAGENS LIMPAS E ORGANIZADAS PARA WHATSAPP ====================
-    function normalizePhoneBR(phone) {
-      const digits = String(phone || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('55') && digits.length >= 12) return digits;
-      return `55${digits}`;
-    }
-
-    function buildWhatsAppMessage(booking, targetType = 'adm') {
-      const priceValue = Number(booking.totalPrice || 0);
-      const servicesLines = (booking.services || []).map(item => `• ${String(item)}`).join('\n');
-
-      if (targetType === 'client_confirm') {
-        return encodeURIComponent([
-          'LimeNails Studio — Agendamento Confirmado',
-          '',
-          `Olá, ${booking.clientName}! Seu horário foi agendado com sucesso.`,
-          `Dia: ${formatDateBR(booking.date)}`,
-          `Hora: ${booking.time}`,
-          '',
-          'Serviços:',
-          servicesLines,
-          '',
-          `Valor total: ${formatCurrency(priceValue)}`
-        ].join('\n'));
-      }
-
-      if (targetType === 'client_alert') {
-        return encodeURIComponent([
-          'LimeNails Studio — Lembrete de Horário',
-          '',
-          `Olá, ${booking.clientName}! Passando para lembrar que seu atendimento está próximo.`,
-          `Dia: ${formatDateBR(booking.date)}`,
-          `Hora: ${booking.time}`,
-          '',
-          'Serviços:',
-          servicesLines,
-          '',
-          `Valor total: ${formatCurrency(priceValue)}`
-        ].join('\n'));
-      }
-
-      if (targetType === 'adm_alert') {
-        return encodeURIComponent([
-          'LimeNails Studio — Alerta para o ADM',
-          '',
-          'O horário de atendimento está próximo:',
-          `Cliente: ${booking.clientName}`,
-          `Telefone: ${booking.clientPhone}`,
-          `Dia: ${formatDateBR(booking.date)}`,
-          `Hora: ${booking.time}`,
-          '',
-          'Serviços:',
-          servicesLines,
-          '',
-          `Valor total: ${formatCurrency(priceValue)}`
-        ].join('\n'));
-      }
-
-      return encodeURIComponent([
-        'LimeNails Studio — Novo Agendamento',
-        '',
-        `Cliente: ${booking.clientName}`,
-        `Telefone: ${booking.clientPhone}`,
-        `Dia: ${formatDateBR(booking.date)}`,
-        `Hora: ${booking.time}`,
-        '',
-        'Serviços:',
-        servicesLines,
-        '',
-        `Valor total: ${formatCurrency(priceValue)}`
-      ].join('\n'));
-    }
-
-    function openWhatsAppForBooking(bookingId, targetType = 'adm') {
-      const booking = bookings.find(b => b.id === bookingId);
-      if (!booking) return;
-
-      let phone = ADMIN_WHATSAPP_NUMBER;
-      if (targetType === 'client_alert' || targetType === 'client_confirm') {
-        phone = normalizePhoneBR(booking.clientPhone);
-        if (!phone) {
-          showToast('Telefone da cliente inválido para WhatsApp.', 'error');
-          return;
-        }
-      }
-
-      const url = `https://wa.me/${phone}?text=${buildWhatsAppMessage(booking, targetType)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+    function updateReminderMinutes(val) {
+      reminderMinutes = Number(val) || 30;
+      localStorage.setItem(STORAGE_KEYS.REMINDER_MIN, String(reminderMinutes));
+      clientAlertedBookingIds.clear();
+      showToast(`Aviso sonoro configurado para ${reminderMinutes} min antes.`, 'info');
+      checkUpcomingClientAlert();
     }
 
     function parseBookingDateTime(booking) {
@@ -670,7 +763,7 @@
       return new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
     }
 
-    function checkUpcomingBookings() {
+    function checkUpcomingClientAlert() {
       const now = new Date();
       const windowMs = reminderMinutes * 60 * 1000;
 
@@ -691,16 +784,18 @@
       const minutesLeft = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60000));
 
       document.getElementById('upcoming-alert-text').textContent =
-        `${upcoming.clientName} em ${formatDateBR(upcoming.date)} às ${upcoming.time} (em ~${minutesLeft} min) — ${formatCurrency(upcoming.totalPrice)}.`;
+        `${upcoming.clientName} em ${formatDateBR(upcoming.date)} às ${upcoming.time} (em ~${minutesLeft} min).`;
 
-      document.getElementById('upcoming-alert-client-btn').onclick = () => openWhatsAppForBooking(upcoming.id, 'client_alert');
-      document.getElementById('upcoming-alert-adm-btn').onclick = () => openWhatsAppForBooking(upcoming.id, 'adm_alert');
+      document.getElementById('upcoming-alert-msg-btn').onclick = () => {
+        openChatModal(upcoming.id, currentMode === 'admin' ? 'admin' : 'client');
+      };
 
       banner.classList.remove('hidden');
 
-      if (!notifiedBookingIds.has(upcoming.id)) {
-        notifiedBookingIds.add(upcoming.id);
-        showToast(`Alerta: ${upcoming.clientName} às ${upcoming.time} está próximo!`, 'info');
+      if (!clientAlertedBookingIds.has(upcoming.id)) {
+        clientAlertedBookingIds.add(upcoming.id);
+        playAlertSound('client');
+        showToast(`Lembrete: atendimento às ${upcoming.time} está próximo!`, 'info');
       }
     }
 
@@ -710,6 +805,7 @@
 
     // ==================== NAVEGAÇÃO ENTRE MODOS ====================
     function switchMode(mode) {
+      currentMode = mode;
       const viewClient = document.getElementById('view-client');
       const viewAdmin = document.getElementById('view-admin');
       const btnClient = document.getElementById('btn-mode-client');
@@ -719,15 +815,15 @@
         viewClient.classList.remove('hidden');
         viewAdmin.classList.add('hidden');
 
-        btnClient.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
-        btnAdmin.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
+        btnClient.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
+        btnAdmin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
         renderAll();
       } else {
         viewClient.classList.add('hidden');
         viewAdmin.classList.remove('hidden');
 
-        btnAdmin.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
-        btnClient.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
+        btnAdmin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2';
+        btnClient.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white/80 hover:text-white flex items-center justify-center gap-2';
         renderAdminView();
       }
     }
@@ -786,7 +882,8 @@
       updateBookingSummary();
       renderClientAgenda();
       renderAdminView();
-      checkUpcomingBookings();
+      checkUpcomingClientAlert();
+      if (activeChatBookingId) renderChatMessages();
     }
 
     function renderClientServices() {
@@ -908,7 +1005,7 @@
       renderTimeSlots();
     }
 
-    function handleCreateBooking(e) {
+    async function handleCreateBooking(e) {
       e.preventDefault();
 
       if (selectedServiceIds.size === 0) {
@@ -920,7 +1017,6 @@
       const time = document.getElementById('selected-time').value;
       const clientName = document.getElementById('client-name').value.trim();
       const clientPhone = document.getElementById('client-phone').value.trim();
-      const shouldSendWhatsApp = document.getElementById('auto-whatsapp-check').checked;
 
       if (!time) {
         showToast('Escolha um horário disponível!', 'error');
@@ -947,25 +1043,32 @@
         services: chosenServices.map(s => `${s.name} (${formatCurrency(s.price)})`),
         totalPrice,
         totalDuration,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        messages: [
+          {
+            sender: 'admin',
+            text: `Olá, ${clientName}! Seu agendamento foi registrado para ${formatDateBR(date)} às ${time}.`,
+            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+          }
+        ]
       };
-
-      bookings.push(newBooking);
-      saveBookings();
 
       selectedServiceIds.clear();
       document.getElementById('selected-time').value = '';
       document.getElementById('client-name').value = '';
       document.getElementById('client-phone').value = '';
 
-      renderAll();
-      showToast('Agendamento confirmado com sucesso!', 'success');
-      switchClientTab('agenda');
-
-      if (shouldSendWhatsApp) {
-        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking, 'adm')}`;
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (useFirebase && db) {
+        await db.collection('bookings').doc(newBooking.id).set(newBooking);
+      } else {
+        bookings.push(newBooking);
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+        playAlertSound('adm');
+        renderAll();
       }
+
+      showToast('Agendamento salvo! Avisos ativos no app.', 'success');
+      switchClientTab('agenda');
     }
 
     function renderClientAgenda() {
@@ -992,34 +1095,111 @@
         return;
       }
 
-      container.innerHTML = sorted.map(bk => `
-        <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border hover:border-limao/60 transition flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="px-2.5 py-1 rounded-lg bg-limao text-lodo-dark text-xs font-bold">
-                📅 ${formatDateBR(bk.date)} às ${bk.time}
-              </span>
-              <span class="text-xs font-semibold text-limao">${formatCurrency(bk.totalPrice)}</span>
+      container.innerHTML = sorted.map(bk => {
+        const msgCount = Array.isArray(bk.messages) ? bk.messages.length : 0;
+        return `
+          <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border hover:border-limao/60 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-limao text-lodo-dark text-xs font-bold">
+                  📅 ${formatDateBR(bk.date)} às ${bk.time}
+                </span>
+                <span class="text-xs font-semibold text-limao">${formatCurrency(bk.totalPrice)}</span>
+              </div>
+              <h4 class="font-bold text-white text-sm">${escapeHTML(bk.clientName)}</h4>
+              <p class="text-xs text-white/60 mb-2">📱 ${escapeHTML(bk.clientPhone)}</p>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(String(s))}</span>`).join('')}
+              </div>
             </div>
-            <h4 class="font-bold text-white text-sm">${escapeHTML(bk.clientName)}</h4>
-            <p class="text-xs text-white/60 mb-2">📱 ${escapeHTML(bk.clientPhone)}</p>
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(String(s))}</span>`).join('')}
-            </div>
-          </div>
-          <div class="pt-2 border-t border-lodo-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/60">
-            <span>Duração: ~${bk.totalDuration} min</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="openWhatsAppForBooking('${bk.id}', 'client_confirm')" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
-                Confirmar Cliente
-              </button>
-              <button onclick="openWhatsAppForBooking('${bk.id}', 'client_alert')" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
-                Alerta Cliente
+            <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
+              <span>Duração: ~${bk.totalDuration} min</span>
+              <button onclick="openChatModal('${bk.id}', 'client')" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold transition">
+                Mensagens (${msgCount})
               </button>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    // ==================== MENSAGENS INTERNAS (CLIENTE <-> ADM) ====================
+    function openChatModal(bookingId, senderRole) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      activeChatBookingId = bookingId;
+      document.getElementById('chat-modal').dataset.senderRole = senderRole;
+      document.getElementById('chat-modal-title').textContent = `Chat — ${booking.clientName}`;
+      document.getElementById('chat-modal-subtitle').textContent =
+        `${formatDateBR(booking.date)} às ${booking.time} • Você fala como ${senderRole === 'admin' ? 'ADM' : 'Cliente'}`;
+
+      renderChatMessages();
+      document.getElementById('chat-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('chat-message-input').focus(), 100);
+    }
+
+    function closeChatModal() {
+      activeChatBookingId = null;
+      document.getElementById('chat-modal').classList.add('hidden');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      const booking = bookings.find(b => b.id === activeChatBookingId);
+      if (!booking || !box) return;
+
+      const msgs = Array.isArray(booking.messages) ? booking.messages : [];
+      if (msgs.length === 0) {
+        box.innerHTML = `<p class="text-center text-white/50 py-8">Nenhuma mensagem ainda. Envie a primeira abaixo.</p>`;
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => {
+        const isAdmin = m.sender === 'admin';
+        return `
+          <div class="flex flex-col ${isAdmin ? 'items-end' : 'items-start'}">
+            <div class="max-w-[85%] rounded-xl px-3 py-2 ${isAdmin ? 'bg-limao text-lodo-dark font-medium' : 'bg-lodo-card text-white border border-lodo-border'}">
+              <p class="text-[10px] opacity-75 font-bold mb-0.5">${isAdmin ? 'ADM' : escapeHTML(booking.clientName)} • ${escapeHTML(m.time || '')}</p>
+              <p class="text-xs break-words">${escapeHTML(m.text)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleSendChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatBookingId) return;
+
+      const input = document.getElementById('chat-message-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const sender = document.getElementById('chat-modal').dataset.senderRole || 'client';
+      const newMsg = {
+        sender,
+        text,
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const targetBooking = bookings.find(b => b.id === activeChatBookingId);
+      if (!targetBooking) return;
+
+      const updatedMessages = Array.isArray(targetBooking.messages) ? [...targetBooking.messages, newMsg] : [newMsg];
+      targetBooking.messages = updatedMessages;
+      knownMessageCountByBooking.set(targetBooking.id, updatedMessages.length);
+      input.value = '';
+
+      if (useFirebase && db) {
+        await db.collection('bookings').doc(targetBooking.id).update({ messages: updatedMessages });
+      } else {
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+        playAlertSound(sender === 'client' ? 'adm' : 'client');
+        renderAll();
+      }
     }
 
     // ==================== ÁREA DO ADMINISTRADOR: LÓGICA ====================
@@ -1044,42 +1224,41 @@
           </div>
         `;
       } else {
-        admBookingsContainer.innerHTML = sortedBookings.map(bk => `
-          <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md bg-limao text-lodo-dark text-xs font-bold">
-                  ${formatDateBR(bk.date)} • ${bk.time}
-                </span>
-                <span class="text-sm font-bold text-white">${escapeHTML(bk.clientName)}</span>
-                <span class="text-xs text-white/70">(${escapeHTML(bk.clientPhone)})</span>
+        admBookingsContainer.innerHTML = sortedBookings.map(bk => {
+          const msgCount = Array.isArray(bk.messages) ? bk.messages.length : 0;
+          return `
+            <div class="bg-lodo-dark rounded-xl p-4 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-limao text-lodo-dark text-xs font-bold">
+                    ${formatDateBR(bk.date)} • ${bk.time}
+                  </span>
+                  <span class="text-sm font-bold text-white">${escapeHTML(bk.clientName)}</span>
+                  <span class="text-xs text-white/70">(${escapeHTML(bk.clientPhone)})</span>
+                </div>
+                <p class="text-xs text-white/80">
+                  <strong class="text-limao">Serviços:</strong> ${bk.services.map(s => escapeHTML(String(s))).join(', ')}
+                </p>
+                <p class="text-xs text-white/60">
+                  Valor: <strong class="text-white">${formatCurrency(bk.totalPrice)}</strong> • Duração: ${bk.totalDuration} min
+                </p>
               </div>
-              <p class="text-xs text-white/80">
-                <strong class="text-limao">Serviços:</strong> ${bk.services.map(s => escapeHTML(String(s))).join(', ')}
-              </p>
-              <p class="text-xs text-white/60">
-                Valor: <strong class="text-white">${formatCurrency(bk.totalPrice)}</strong> • Duração: ${bk.totalDuration} min
-              </p>
+              <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                <button onclick="openChatModal('${bk.id}', 'admin')" 
+                  class="px-3 py-1.5 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition">
+                  Mensagens (${msgCount})
+                </button>
+                <button onclick="deleteBooking('${bk.id}')" 
+                  class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                  Excluir
+                </button>
+              </div>
             </div>
-            <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-              <button onclick="openWhatsAppForBooking('${bk.id}', 'client_alert')" 
-                class="px-3 py-1.5 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition">
-                Alerta Cliente
-              </button>
-              <button onclick="openWhatsAppForBooking('${bk.id}', 'adm_alert')" 
-                class="px-3 py-1.5 rounded-xl bg-limao-light/20 hover:bg-limao-light text-limao-light hover:text-lodo-dark border border-limao-light/40 text-xs font-bold transition">
-                Alerta ADM
-              </button>
-              <button onclick="deleteBooking('${bk.id}')" 
-                class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                </svg>
-                Excluir Agendamento
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const admServicesContainer = document.getElementById('admin-services-list');
@@ -1107,7 +1286,7 @@
       }
     }
 
-    function handleAddService(e) {
+    async function handleAddService(e) {
       e.preventDefault();
       const nameInput = document.getElementById('service-name');
       const priceInput = document.getElementById('service-price');
@@ -1122,31 +1301,47 @@
         image: imageInput.value.trim() || FALLBACK_IMAGE
       };
 
-      services.push(newService);
-      saveServices();
-
       nameInput.value = '';
       priceInput.value = '';
       durationInput.value = '';
       imageInput.value = '';
 
-      renderAll();
+      if (useFirebase && db) {
+        await db.collection('services').doc(newService.id).set(newService);
+      } else {
+        services.push(newService);
+        localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+        renderAll();
+      }
+
       showToast('Novo serviço adicionado ao catálogo!', 'success');
     }
 
-    function deleteService(id) {
-      services = services.filter(s => s.id !== id);
+    async function deleteService(id) {
       selectedServiceIds.delete(id);
-      saveServices();
-      renderAll();
+      if (useFirebase && db) {
+        await db.collection('services').doc(id).delete();
+      } else {
+        services = services.filter(s => s.id !== id);
+        localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+        renderAll();
+      }
       showToast('Serviço removido com sucesso.', 'info');
     }
 
-    function deleteBooking(id) {
-      bookings = bookings.filter(b => b.id !== id);
-      notifiedBookingIds.delete(id);
-      saveBookings();
-      renderAll();
+    async function deleteBooking(id) {
+      knownBookingIds.delete(id);
+      knownMessageCountByBooking.delete(id);
+      clientAlertedBookingIds.delete(id);
+      if (activeChatBookingId === id) closeChatModal();
+
+      if (useFirebase && db) {
+        await db.collection('bookings').doc(id).delete();
+      } else {
+        bookings = bookings.filter(b => b.id !== id);
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+        renderAll();
+      }
       showToast('Agendamento excluído.', 'info');
     }
 
@@ -1188,7 +1383,7 @@
       let borderColor = 'border-limao';
       let icon = '✅';
       if (type === 'error') { borderColor = 'border-red-500'; icon = '⚠️'; }
-      if (type === 'info') { borderColor = 'border-limao-light'; icon = '🗑️'; }
+      if (type === 'info') { borderColor = 'border-limao-light'; icon = '🔔'; }
 
       toast.className = `toast-enter pointer-events-auto bg-lodo-dark text-white px-4 py-3 rounded-xl border-l-4 ${borderColor} shadow-2xl flex items-center gap-3 text-xs font-medium`;
       toast.innerHTML = `<span class="text-base">${icon}</span><span>${escapeHTML(message)}</span>`;
