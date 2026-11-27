@@ -100,10 +100,20 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
-        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-lodo-card border border-lodo-border text-limao hover:border-limao transition shrink-0">
-          🔊 Som Ativo
-        </button>
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+        <!-- Controle de Som + Volume -->
+        <div class="flex items-center bg-lodo-card border border-lodo-border rounded-xl p-1 gap-1 shrink-0">
+          <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-limao hover:bg-lodo-hover transition">
+            🔊 Som
+          </button>
+          <button type="button" onclick="changeVolume(-0.15)" title="Diminuir volume" class="w-7 h-7 rounded-lg bg-lodo-dark hover:border-limao border border-lodo-border text-white font-bold text-sm flex items-center justify-center transition">
+            -
+          </button>
+          <span id="sound-volume-label" class="text-[11px] font-bold text-limao px-1 min-w-[36px] text-center">85%</span>
+          <button type="button" onclick="changeVolume(0.15)" title="Aumentar volume" class="w-7 h-7 rounded-lg bg-lodo-dark hover:border-limao border border-lodo-border text-white font-bold text-sm flex items-center justify-center transition">
+            +
+          </button>
+        </div>
 
         <!-- Alternador Cliente / ADM -->
         <nav class="flex bg-lodo-base p-1 rounded-xl border border-lodo-border flex-1 sm:flex-initial">
@@ -532,7 +542,8 @@
       SERVICES: 'limenails_services_v3',
       BOOKINGS: 'limenails_bookings_v3',
       REMINDER_MIN: 'limenails_reminder_min_v1',
-      SOUND_ENABLED: 'limenails_sound_enabled_v1'
+      SOUND_ENABLED: 'limenails_sound_enabled_v1',
+      SOUND_VOLUME: 'limenails_sound_volume_v1'
     };
 
     const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80';
@@ -587,6 +598,7 @@
     let activeChatBookingId = null;
     let reminderMinutes = 30;
     let soundEnabled = true;
+    let soundVolume = 0.85;
     let knownBookingIds = new Set();
     let knownMessageCountByBooking = new Map();
     let clientAlertedBookingIds = new Set();
@@ -649,6 +661,12 @@
       if (savedSound !== null) {
         soundEnabled = savedSound === 'true';
       }
+
+      const savedVolume = localStorage.getItem(STORAGE_KEYS.SOUND_VOLUME);
+      if (savedVolume !== null && !isNaN(Number(savedVolume))) {
+        soundVolume = Math.min(1, Math.max(0.1, Number(savedVolume)));
+      }
+
       updateSoundButton();
     }
 
@@ -659,10 +677,20 @@
       if (soundEnabled) playAlertSound('adm');
     }
 
+    function changeVolume(delta) {
+      soundVolume = Math.min(1, Math.max(0.1, Math.round((soundVolume + delta) * 100) / 100));
+      soundEnabled = true;
+      localStorage.setItem(STORAGE_KEYS.SOUND_VOLUME, String(soundVolume));
+      localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, 'true');
+      updateSoundButton();
+      playAlertSound('adm');
+    }
+
     function updateSoundButton() {
       const btn = document.getElementById('btn-sound-toggle');
-      if (!btn) return;
-      btn.textContent = soundEnabled ? '🔊 Som Ativo' : '🔇 Som Mudo';
+      const volLabel = document.getElementById('sound-volume-label');
+      if (btn) btn.textContent = soundEnabled ? '🔊 Som' : '🔇 Mudo';
+      if (volLabel) volLabel.textContent = soundEnabled ? `${Math.round(soundVolume * 100)}%` : '0%';
     }
 
     function initFirebaseOrLocal() {
@@ -787,17 +815,24 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
         const now = ctx.currentTime;
+        const peakGain = Math.min(1, Math.max(0.05, soundVolume));
 
-        const notes = type === 'client' ? [659.25, 880, 659.25, 880] : [523.25, 659.25, 783.99, 1046.5];
+        const notes = type === 'client'
+          ? [659.25, 880, 659.25, 880, 1046.5]
+          : [523.25, 659.25, 783.99, 1046.5, 1046.5];
+
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = 'square';
           osc.frequency.setValueAtTime(freq, now + idx * 0.16);
 
           gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(peakGain, now + idx * 0.16 + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.15);
 
           osc.connect(gain);
