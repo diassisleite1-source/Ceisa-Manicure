@@ -478,14 +478,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // ==================== CONFIGURAÇÃO DO FIREBASE (COLE OS DADOS DA SUA CONTA AQUI) ====================
-    const FIREBASE_CONFIG = {
-      apiKey: "SUA_API_KEY_AQUI",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJECT_ID",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
+    // ==================== CONFIGURAÇÃO DO FIREBASE (BELLAPES-MAOS) ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkrIjDCv3liugwucjfA5auR5Xbm_wYvZc",
+      authDomain: "bellapes-maos.firebaseapp.com",
+      projectId: "bellapes-maos",
+      storageBucket: "bellapes-maos.firebasestorage.app",
+      messagingSenderId: "569461304335",
+      appId: "1:569461304335:web:7155c8879f9c165311077a",
+      measurementId: "G-SS0910MTHT"
     };
 
     const STORAGE_KEYS = {
@@ -588,26 +589,16 @@
       btn.textContent = soundEnabled ? '🔊 Som Ativo' : '🔇 Som Mudo';
     }
 
-    function isFirebaseConfigured() {
-      return Boolean(
-        FIREBASE_CONFIG &&
-        FIREBASE_CONFIG.apiKey &&
-        !FIREBASE_CONFIG.apiKey.includes('SUA_API_KEY') &&
-        FIREBASE_CONFIG.projectId &&
-        !FIREBASE_CONFIG.projectId.includes('SEU_PROJECT_ID')
-      );
-    }
-
     function initFirebaseOrLocal() {
       const statusLabel = document.getElementById('db-status-label');
-      if (isFirebaseConfigured() && window.firebase) {
+      if (window.firebase && firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId) {
         try {
           if (!firebase.apps.length) {
-            firebase.initializeApp(FIREBASE_CONFIG);
+            firebase.initializeApp(firebaseConfig);
           }
           db = firebase.firestore();
           useFirebase = true;
-          statusLabel.textContent = 'Firebase Conectado • Mensagens & Agenda em Tempo Real';
+          statusLabel.textContent = 'Firebase Conectado (bellapes-maos) • Tempo Real';
           subscribeFirestore();
           return;
         } catch (err) {
@@ -617,7 +608,7 @@
       }
 
       useFirebase = false;
-      statusLabel.textContent = 'Modo Local Ativo • Cole seu FIREBASE_CONFIG no código';
+      statusLabel.textContent = 'Modo Local Ativo';
       const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
       const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
 
@@ -633,7 +624,7 @@
       db.collection('services').onSnapshot(snap => {
         if (snap.empty) {
           DEFAULT_SERVICES.forEach(srv => {
-            db.collection('services').doc(srv.id).set(srv);
+            db.collection('services').doc(srv.id).set(srv).catch(err => console.error(err));
           });
           return;
         }
@@ -641,6 +632,9 @@
         renderClientServices();
         updateBookingSummary();
         renderAdminView();
+      }, err => {
+        console.error('Erro ao ouvir serviços no Firestore:', err);
+        showToast('Verifique as regras do Firestore no console do Firebase.', 'error');
       });
 
       db.collection('bookings').onSnapshot(snap => {
@@ -648,6 +642,9 @@
         processIncomingUpdates(latest);
         bookings = latest;
         renderAll();
+      }, err => {
+        console.error('Erro ao ouvir agendamentos no Firestore:', err);
+        showToast('Verifique as regras do Firestore no console do Firebase.', 'error');
       });
     }
 
@@ -1059,7 +1056,13 @@
       document.getElementById('client-phone').value = '';
 
       if (useFirebase && db) {
-        await db.collection('bookings').doc(newBooking.id).set(newBooking);
+        try {
+          await db.collection('bookings').doc(newBooking.id).set(newBooking);
+        } catch (err) {
+          console.error('Erro ao salvar agendamento no Firestore:', err);
+          showToast('Erro ao salvar no Firebase. Confira o Firestore.', 'error');
+          return;
+        }
       } else {
         bookings.push(newBooking);
         localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
@@ -1194,7 +1197,12 @@
       input.value = '';
 
       if (useFirebase && db) {
-        await db.collection('bookings').doc(targetBooking.id).update({ messages: updatedMessages });
+        try {
+          await db.collection('bookings').doc(targetBooking.id).update({ messages: updatedMessages });
+        } catch (err) {
+          console.error('Erro ao enviar mensagem no Firestore:', err);
+          showToast('Erro ao enviar mensagem no Firebase.', 'error');
+        }
       } else {
         localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
         playAlertSound(sender === 'client' ? 'adm' : 'client');
@@ -1307,7 +1315,13 @@
       imageInput.value = '';
 
       if (useFirebase && db) {
-        await db.collection('services').doc(newService.id).set(newService);
+        try {
+          await db.collection('services').doc(newService.id).set(newService);
+        } catch (err) {
+          console.error('Erro ao cadastrar serviço no Firestore:', err);
+          showToast('Erro ao salvar serviço no Firebase.', 'error');
+          return;
+        }
       } else {
         services.push(newService);
         localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
@@ -1320,7 +1334,13 @@
     async function deleteService(id) {
       selectedServiceIds.delete(id);
       if (useFirebase && db) {
-        await db.collection('services').doc(id).delete();
+        try {
+          await db.collection('services').doc(id).delete();
+        } catch (err) {
+          console.error('Erro ao excluir serviço no Firestore:', err);
+          showToast('Erro ao excluir serviço no Firebase.', 'error');
+          return;
+        }
       } else {
         services = services.filter(s => s.id !== id);
         localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
@@ -1336,7 +1356,13 @@
       if (activeChatBookingId === id) closeChatModal();
 
       if (useFirebase && db) {
-        await db.collection('bookings').doc(id).delete();
+        try {
+          await db.collection('bookings').doc(id).delete();
+        } catch (err) {
+          console.error('Erro ao excluir agendamento no Firestore:', err);
+          showToast('Erro ao excluir agendamento no Firebase.', 'error');
+          return;
+        }
       } else {
         bookings = bookings.filter(b => b.id !== id);
         localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
