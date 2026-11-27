@@ -106,6 +106,24 @@
     </div>
   </header>
 
+  <!-- Banner de Lembrete de Horário Próximo -->
+  <div id="upcoming-alert-banner" class="hidden bg-lodo-dark border-b-2 border-limao">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm">
+        <span class="font-bold text-limao">⏰ Horário Próximo:</span>
+        <span id="upcoming-alert-text" class="text-white ml-1"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="upcoming-alert-wa-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+          Enviar WhatsApp
+        </button>
+        <button type="button" onclick="dismissUpcomingAlert()" class="px-2.5 py-1.5 rounded-lg bg-lodo-card text-white/80 hover:text-white text-xs font-semibold">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
 
@@ -210,7 +228,7 @@
             <!-- Opção de envio automático ao WhatsApp -->
             <label class="flex items-center gap-2.5 bg-lodo-dark/70 p-3 rounded-xl border border-lodo-border cursor-pointer">
               <input type="checkbox" id="auto-whatsapp-check" checked class="w-4 h-4 accent-[#A3E635] rounded cursor-pointer" />
-              <span class="text-xs text-white/90">Abrir WhatsApp do estúdio automaticamente ao confirmar</span>
+              <span class="text-xs text-white/90">Abrir WhatsApp do estúdio com comando / ao confirmar</span>
             </label>
 
             <!-- Resumo do Pedido -->
@@ -302,6 +320,22 @@
               <path d="M12 2v20M2 12h20"/>
             </svg>
           </div>
+        </div>
+      </div>
+
+      <!-- Configuração de Antecedência do Aviso -->
+      <div class="bg-lodo-card rounded-2xl p-4 sm:p-5 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Aviso de Horário Próximo (Página Aberta)</h3>
+          <p class="text-xs text-white/70">Exibe alerta na tela e prepara mensagem com / para 84988251134 antes do horário marcado.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="reminder-minutes-select" class="text-xs text-white/80">Avisar com:</label>
+          <select id="reminder-minutes-select" onchange="updateReminderMinutes(this.value)" class="bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3 py-2 text-xs font-semibold text-limao outline-none">
+            <option value="15">15 min antes</option>
+            <option value="30" selected>30 min antes</option>
+            <option value="60">60 min antes</option>
+          </select>
         </div>
       </div>
 
@@ -419,7 +453,8 @@
     // ==================== DADOS INICIAIS E STORAGE ====================
     const STORAGE_KEYS = {
       SERVICES: 'limenails_services_v2',
-      BOOKINGS: 'limenails_bookings_v2'
+      BOOKINGS: 'limenails_bookings_v2',
+      REMINDER_MIN: 'limenails_reminder_min_v1'
     };
 
     const ADMIN_WHATSAPP_NUMBER = '5584988251134';
@@ -469,17 +504,28 @@
     let bookings = [];
     let selectedServiceIds = new Set();
     let isAdminAuthenticated = false;
+    let reminderMinutes = 30;
+    let notifiedBookingIds = new Set();
 
     // Inicialização
     document.addEventListener('DOMContentLoaded', () => {
       loadData();
       setDefaultDate();
       renderAll();
+      checkUpcomingBookings();
+      setInterval(checkUpcomingBookings, 60000);
     });
 
     function loadData() {
       const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
       const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+      const savedReminder = localStorage.getItem(STORAGE_KEYS.REMINDER_MIN);
+
+      if (savedReminder) {
+        reminderMinutes = Number(savedReminder) || 30;
+        const selectEl = document.getElementById('reminder-minutes-select');
+        if (selectEl) selectEl.value = String(reminderMinutes);
+      }
 
       if (savedServices) {
         services = JSON.parse(savedServices);
@@ -504,6 +550,14 @@
       localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
     }
 
+    function updateReminderMinutes(val) {
+      reminderMinutes = Number(val) || 30;
+      localStorage.setItem(STORAGE_KEYS.REMINDER_MIN, String(reminderMinutes));
+      notifiedBookingIds.clear();
+      showToast(`Aviso configurado para ${reminderMinutes} min antes.`, 'info');
+      checkUpcomingBookings();
+    }
+
     function setDefaultDate() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -515,27 +569,83 @@
       dateInput.value = formatted;
     }
 
-    // ==================== WHATSAPP ====================
-    function buildWhatsAppMessage(booking) {
+    // ==================== WHATSAPP COM "/" DE ACORDO COM O PREÇO ====================
+    function buildWhatsAppMessage(booking, isReminder = false) {
+      const commandTag = isReminder ? '/lembrete' : '/agendamento';
+      const priceValue = Number(booking.totalPrice || 0);
+      const priceTag = `/preco ${priceValue.toFixed(2).replace('.', ',')}`;
+
+      const servicesWithPrices = (booking.services || []).map(item => {
+        if (typeof item === 'object' && item !== null) {
+          return `${item.name} (${formatCurrency(item.price)})`;
+        }
+        return String(item);
+      });
+
       const lines = [
-        '💅 *NOVO AGENDAMENTO — LIMENAILS STUDIO*',
-        '',
-        `👤 *Cliente:* ${booking.clientName}`,
-        `📱 *WhatsApp:* ${booking.clientPhone}`,
-        `📅 *Data:* ${formatDateBR(booking.date)}`,
-        `⏰ *Horário:* ${booking.time}`,
-        `✨ *Serviços:* ${booking.services.join(', ')}`,
-        `⏱ *Duração:* ~${booking.totalDuration} min`,
-        `💰 *Total:* ${formatCurrency(booking.totalPrice)}`
+        `${commandTag} ${priceTag}`,
+        `Cliente: ${booking.clientName}`,
+        `WhatsApp: ${booking.clientPhone}`,
+        `Data: ${formatDateBR(booking.date)}`,
+        `Horario: ${booking.time}`,
+        `Servicos: ${servicesWithPrices.join(', ')}`,
+        `Duracao: ~${booking.totalDuration} min`,
+        `Valor Total: ${formatCurrency(priceValue)}`
       ];
+
       return encodeURIComponent(lines.join('\n'));
     }
 
-    function openWhatsAppForBooking(bookingId) {
+    function openWhatsAppForBooking(bookingId, isReminder = false) {
       const booking = bookings.find(b => b.id === bookingId);
       if (!booking) return;
-      const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(booking)}`;
+      const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(booking, isReminder)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function parseBookingDateTime(booking) {
+      if (!booking.date || !booking.time) return null;
+      const [y, m, d] = booking.date.split('-').map(Number);
+      const [hh, mm] = booking.time.split(':').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+    }
+
+    function checkUpcomingBookings() {
+      const now = new Date();
+      const windowMs = reminderMinutes * 60 * 1000;
+
+      const upcoming = bookings.find(bk => {
+        const target = parseBookingDateTime(bk);
+        if (!target) return false;
+        const diff = target.getTime() - now.getTime();
+        return diff > 0 && diff <= windowMs;
+      });
+
+      const banner = document.getElementById('upcoming-alert-banner');
+      if (!upcoming) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const target = parseBookingDateTime(upcoming);
+      const minutesLeft = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60000));
+
+      document.getElementById('upcoming-alert-text').textContent =
+        `${upcoming.clientName} às ${upcoming.time} (em ~${minutesLeft} min) — ${formatCurrency(upcoming.totalPrice)}.`;
+
+      const waBtn = document.getElementById('upcoming-alert-wa-btn');
+      waBtn.onclick = () => openWhatsAppForBooking(upcoming.id, true);
+
+      banner.classList.remove('hidden');
+
+      if (!notifiedBookingIds.has(upcoming.id)) {
+        notifiedBookingIds.add(upcoming.id);
+        showToast(`Atendimento de ${upcoming.clientName} às ${upcoming.time} está próximo!`, 'info');
+      }
+    }
+
+    function dismissUpcomingAlert() {
+      document.getElementById('upcoming-alert-banner').classList.add('hidden');
     }
 
     // ==================== NAVEGAÇÃO ENTRE MODOS ====================
@@ -616,6 +726,7 @@
       updateBookingSummary();
       renderClientAgenda();
       renderAdminView();
+      checkUpcomingBookings();
     }
 
     function renderClientServices() {
@@ -773,7 +884,7 @@
         clientPhone,
         date,
         time,
-        services: chosenServices.map(s => s.name),
+        services: chosenServices.map(s => `${s.name} (${formatCurrency(s.price)})`),
         totalPrice,
         totalDuration,
         createdAt: new Date().toISOString()
@@ -792,7 +903,7 @@
       switchClientTab('agenda');
 
       if (shouldSendWhatsApp) {
-        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking)}`;
+        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking, false)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
       }
     }
@@ -833,13 +944,13 @@
             <h4 class="font-bold text-white text-sm">${escapeHTML(bk.clientName)}</h4>
             <p class="text-xs text-white/60 mb-2">📱 ${escapeHTML(bk.clientPhone)}</p>
             <div class="flex flex-wrap gap-1.5 mt-2">
-              ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(s)}</span>`).join('')}
+              ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(String(s))}</span>`).join('')}
             </div>
           </div>
           <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
             <span>Duração: ~${bk.totalDuration} min</span>
-            <button onclick="openWhatsAppForBooking('${bk.id}')" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
-              Enviar WhatsApp
+            <button onclick="openWhatsAppForBooking('${bk.id}', false)" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
+              Enviar /
             </button>
           </div>
         </div>
@@ -879,16 +990,16 @@
                 <span class="text-xs text-white/70">(${escapeHTML(bk.clientPhone)})</span>
               </div>
               <p class="text-xs text-white/80">
-                <strong class="text-limao">Serviços:</strong> ${bk.services.map(escapeHTML).join(', ')}
+                <strong class="text-limao">Serviços:</strong> ${bk.services.map(s => escapeHTML(String(s))).join(', ')}
               </p>
               <p class="text-xs text-white/60">
                 Valor: <strong class="text-white">${formatCurrency(bk.totalPrice)}</strong> • Duração: ${bk.totalDuration} min
               </p>
             </div>
             <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-              <button onclick="openWhatsAppForBooking('${bk.id}')" 
+              <button onclick="openWhatsAppForBooking('${bk.id}', true)" 
                 class="px-3.5 py-2 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                WhatsApp
+                WhatsApp /
               </button>
               <button onclick="deleteBooking('${bk.id}')" 
                 class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
@@ -964,6 +1075,7 @@
 
     function deleteBooking(id) {
       bookings = bookings.filter(b => b.id !== id);
+      notifiedBookingIds.delete(id);
       saveBookings();
       renderAll();
       showToast('Agendamento excluído.', 'info');
