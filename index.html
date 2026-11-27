@@ -70,7 +70,7 @@
 
   <!-- Cabeçalho / Seletor de Perfil -->
   <header class="sticky top-0 z-40 bg-lodo-dark/95 backdrop-blur-md border-b border-lodo-border shadow-lg">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-limao flex items-center justify-center text-lodo-dark shadow-md shadow-limao/20">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -111,6 +111,28 @@
 
     <!-- ==================== ÁREA DA CLIENTE ==================== -->
     <section id="view-client" class="space-y-6">
+
+      <!-- Banner Fotográfico Hero -->
+      <div class="relative rounded-2xl overflow-hidden border border-lodo-border shadow-2xl h-44 sm:h-52">
+        <img 
+          src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" 
+          alt="Cuidados profissionais para unhas" 
+          class="w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-lodo-dark/95 via-lodo-dark/75 to-transparent flex items-center px-6 sm:px-8">
+          <div class="max-w-md space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-limao text-lodo-dark text-[11px] font-bold uppercase tracking-wider">
+              ✨ Atendimento Exclusivo
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white leading-snug">
+              Realce a beleza das suas mãos e pés
+            </h2>
+            <p class="text-xs sm:text-sm text-white/85">
+              Escolha seus procedimentos abaixo, selecione o melhor horário e garanta sua vaga em segundos.
+            </p>
+          </div>
+        </div>
+      </div>
       
       <!-- Sub-navegação Cliente -->
       <div class="flex gap-3 border-b border-lodo-border pb-4">
@@ -127,7 +149,7 @@
       <!-- Aba 1: Novo Agendamento -->
       <div id="client-booking-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        <!-- Seleção de Serviços -->
+        <!-- Seleção de Serviços com Fotos -->
         <div class="lg:col-span-7 space-y-4">
           <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
             <div class="flex items-center justify-between mb-4">
@@ -135,7 +157,7 @@
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
                   <span class="text-limao">1.</span> Escolha os Serviços
                 </h2>
-                <p class="text-xs text-white/70">Selecione um ou mais procedimentos desejados</p>
+                <p class="text-xs text-white/70">Toque nos procedimentos desejados para selecionar</p>
               </div>
               <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-lodo-dark text-limao border border-limao/30">
                 Catálogo Ativo
@@ -306,7 +328,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-limao"></span>
                 Gerenciar Serviços
               </h2>
-              <p class="text-xs text-white/70">Adicione novos procedimentos ou remova existentes</p>
+              <p class="text-xs text-white/70">Adicione novos procedimentos com foto ou remova existentes</p>
             </div>
 
             <!-- Formulário Inserir Serviço -->
@@ -324,6 +346,16 @@
                 <div>
                   <label class="block text-xs text-white/80 mb-1">Duração (min)</label>
                   <input type="number" id="service-duration" required min="10" step="5" placeholder="45" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-white/80 mb-1">Link da Foto (Opcional)</label>
+                <input type="url" id="service-image" placeholder="https://... (deixe vazio para foto padrão)" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-xs text-white placeholder-white/40 outline-none" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <span class="text-[10px] text-white/60 w-full">Ou escolha uma foto pronta:</span>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">💅 Esmaltação</button>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">🦶 Pedicure</button>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">✨ Unha Gel</button>
                 </div>
               </div>
               <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
@@ -383,16 +415,48 @@
   <script>
     // ==================== DADOS INICIAIS E STORAGE ====================
     const STORAGE_KEYS = {
-      SERVICES: 'limenails_services_v1',
-      BOOKINGS: 'limenails_bookings_v1'
+      SERVICES: 'limenails_services_v2',
+      BOOKINGS: 'limenails_bookings_v2'
     };
 
+    const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80';
+
     const DEFAULT_SERVICES = [
-      { id: 'srv-1', name: 'Manicure Simples (Cutilagem + Esmaltação)', price: 35.00, duration: 45 },
-      { id: 'srv-2', name: 'Pedicure Completa', price: 40.00, duration: 50 },
-      { id: 'srv-3', name: 'Combo Pé & Mão Tradicional', price: 68.00, duration: 90 },
-      { id: 'srv-4', name: 'Alongamento Unhas em Gel', price: 130.00, duration: 120 },
-      { id: 'srv-5', name: 'Banho de Gel + Nail Art', price: 85.00, duration: 75 }
+      { 
+        id: 'srv-1', 
+        name: 'Manicure Simples (Cutilagem + Esmaltação)', 
+        price: 35.00, 
+        duration: 45,
+        image: 'https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=400&q=80'
+      },
+      { 
+        id: 'srv-2', 
+        name: 'Pedicure Completa & Hidratação', 
+        price: 40.00, 
+        duration: 50,
+        image: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=400&q=80'
+      },
+      { 
+        id: 'srv-3', 
+        name: 'Combo Pé & Mão Tradicional', 
+        price: 68.00, 
+        duration: 90,
+        image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80'
+      },
+      { 
+        id: 'srv-4', 
+        name: 'Alongamento Unhas em Gel', 
+        price: 130.00, 
+        duration: 120,
+        image: 'https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=400&q=80'
+      },
+      { 
+        id: 'srv-5', 
+        name: 'Banho de Gel + Nail Art Decorada', 
+        price: 85.00, 
+        duration: 75,
+        image: 'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=400&q=80'
+      }
     ];
 
     const AVAILABLE_HOURS = ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30'];
@@ -539,28 +603,37 @@
 
       container.innerHTML = services.map(srv => {
         const isSelected = selectedServiceIds.has(srv.id);
+        const imgUrl = srv.image || FALLBACK_IMAGE;
         return `
           <div onclick="toggleServiceSelection('${srv.id}')" 
-               class="cursor-pointer rounded-xl p-4 border-2 transition-all duration-200 flex items-center justify-between gap-4 ${
+               class="cursor-pointer rounded-xl p-3 border-2 transition-all duration-200 flex items-center justify-between gap-3.5 group ${
                  isSelected 
-                   ? 'bg-lodo-hover border-limao shadow-md shadow-limao/10' 
+                   ? 'bg-lodo-hover border-limao shadow-md shadow-limao/15' 
                    : 'bg-lodo-dark/60 border-lodo-border hover:border-limao/50'
                }">
-            <div class="flex items-center gap-3.5">
-              <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition ${
-                isSelected ? 'bg-limao border-limao text-lodo-dark' : 'border-white/40 bg-transparent'
-              }">
-                ${isSelected ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            <div class="flex items-center gap-3.5 min-w-0">
+              <!-- Foto do Serviço -->
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-lodo-border">
+                <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(srv.name)}" onerror="this.src='${FALLBACK_IMAGE}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute top-1.5 left-1.5 w-5 h-5 rounded-md flex items-center justify-center border transition ${
+                  isSelected ? 'bg-limao border-limao text-lodo-dark shadow' : 'border-white/80 bg-lodo-dark/70'
+                }">
+                  ${isSelected ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </div>
               </div>
-              <div>
-                <h3 class="text-sm font-semibold text-white">${escapeHTML(srv.name)}</h3>
-                <span class="inline-flex items-center gap-1 text-xs text-white/70 mt-0.5">
+              
+              <!-- Detalhes -->
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold text-white leading-snug line-clamp-2">${escapeHTML(srv.name)}</h3>
+                <span class="inline-flex items-center gap-1 text-xs text-white/70 mt-1">
                   ⏱ ${srv.duration} min
                 </span>
               </div>
             </div>
-            <div class="text-right shrink-0">
+
+            <div class="text-right shrink-0 pl-1">
               <span class="text-base font-bold text-limao">${formatCurrency(srv.price)}</span>
+              <p class="text-[10px] text-white/60 mt-0.5">${isSelected ? 'Selecionado' : 'Adicionar'}</p>
             </div>
           </div>
         `;
@@ -600,7 +673,6 @@
       const grid = document.getElementById('time-slots-grid');
       const selectedInput = document.getElementById('selected-time');
       
-      // Horários já ocupados nesta data
       const bookedTimes = bookings
         .filter(b => b.date === dateVal)
         .map(b => b.time);
@@ -658,7 +730,6 @@
         return;
       }
 
-      // Verifica conflito de última hora
       const conflict = bookings.some(b => b.date === date && b.time === time);
       if (conflict) {
         showToast('Este horário acabou de ser reservado.', 'error');
@@ -685,7 +756,6 @@
       bookings.push(newBooking);
       saveBookings();
 
-      // Resetar formulário parcialmente
       selectedServiceIds.clear();
       document.getElementById('selected-time').value = '';
       document.getElementById('client-name').value = '';
@@ -744,14 +814,17 @@
     }
 
     // ==================== ÁREA DO ADMINISTRADOR: LÓGICA ====================
+    function pickPresetImage(url) {
+      document.getElementById('service-image').value = url;
+      showToast('Foto selecionada para o serviço!', 'success');
+    }
+
     function renderAdminView() {
-      // Estatísticas
       document.getElementById('adm-stat-bookings').textContent = bookings.length;
       const totalRev = bookings.reduce((sum, b) => sum + Number(b.totalPrice), 0);
       document.getElementById('adm-stat-revenue').textContent = formatCurrency(totalRev);
       document.getElementById('adm-stat-services').textContent = services.length;
 
-      // Lista de Agendamentos (Ordem Cronológica)
       const admBookingsContainer = document.getElementById('admin-bookings-list');
       const sortedBookings = [...bookings].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
@@ -790,19 +863,21 @@
         `).join('');
       }
 
-      // Lista de Serviços ADM
       const admServicesContainer = document.getElementById('admin-services-list');
       if (services.length === 0) {
         admServicesContainer.innerHTML = `<p class="text-xs text-white/50 text-center py-4">Nenhum serviço cadastrado.</p>`;
       } else {
         admServicesContainer.innerHTML = services.map(srv => `
-          <div class="bg-lodo-dark rounded-xl p-3 border border-lodo-border flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-bold text-white">${escapeHTML(srv.name)}</p>
-              <p class="text-[11px] text-limao font-semibold">${formatCurrency(srv.price)} <span class="text-white/60 font-normal">• ${srv.duration} min</span></p>
+          <div class="bg-lodo-dark rounded-xl p-2.5 border border-lodo-border flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${escapeHTML(srv.image || FALLBACK_IMAGE)}" alt="" onerror="this.src='${FALLBACK_IMAGE}'" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-lodo-border" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${escapeHTML(srv.name)}</p>
+                <p class="text-[11px] text-limao font-semibold">${formatCurrency(srv.price)} <span class="text-white/60 font-normal">• ${srv.duration} min</span></p>
+              </div>
             </div>
             <button onclick="deleteService('${srv.id}')" title="Excluir Serviço"
-              class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold transition flex items-center gap-1">
+              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold transition flex items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
               </svg>
@@ -818,12 +893,14 @@
       const nameInput = document.getElementById('service-name');
       const priceInput = document.getElementById('service-price');
       const durationInput = document.getElementById('service-duration');
+      const imageInput = document.getElementById('service-image');
 
       const newService = {
         id: 'srv-' + Date.now(),
         name: nameInput.value.trim(),
         price: parseFloat(priceInput.value),
-        duration: parseInt(durationInput.value, 10)
+        duration: parseInt(durationInput.value, 10),
+        image: imageInput.value.trim() || FALLBACK_IMAGE
       };
 
       services.push(newService);
@@ -832,6 +909,7 @@
       nameInput.value = '';
       priceInput.value = '';
       durationInput.value = '';
+      imageInput.value = '';
 
       renderAll();
       showToast('Novo serviço adicionado ao catálogo!', 'success');
