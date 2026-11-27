@@ -2,7 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#222F1E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LimeNails Studio — Agendamento & Mensagens</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +42,8 @@
       background-color: #2B3A26;
       color: #FFFFFF;
       font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
@@ -70,31 +75,38 @@
 
   <!-- Cabeçalho / Seletor de Perfil -->
   <header class="sticky top-0 z-40 bg-lodo-dark/95 backdrop-blur-md border-b border-lodo-border shadow-lg">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-limao flex items-center justify-center text-lodo-dark shadow-md shadow-limao/20">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z"/>
-            <path d="M12 22c-4.97 0-9-4.03-9-9 4.97 0 9 4.03 9 9Z"/>
-            <path d="M12 13V2"/>
-            <path d="m8 6 4-4 4 4"/>
-          </svg>
+    <div class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-3 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-limao flex items-center justify-center text-lodo-dark shadow-md shadow-limao/20 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z"/>
+              <path d="M12 22c-4.97 0-9-4.03-9-9 4.97 0 9 4.03 9 9Z"/>
+              <path d="M12 13V2"/>
+              <path d="m8 6 4-4 4 4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-1.5 truncate">
+              Lime<span class="text-limao">Nails</span> Studio
+            </h1>
+            <p id="db-status-label" class="text-[11px] sm:text-xs text-white/70 truncate">Manicure, Pedicure &amp; Mensagens no App</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-1.5">
-            Lime<span class="text-limao">Nails</span> Studio
-          </h1>
-          <p id="db-status-label" class="text-xs text-white/70">Manicure, Pedicure &amp; Mensagens no App</p>
-        </div>
+
+        <button id="btn-install-app" type="button" onclick="handleInstallAppClick()" class="px-3 py-2 rounded-xl text-xs font-bold bg-limao hover:bg-limao-vibrant text-lodo-dark shadow-sm transition shrink-0 flex items-center gap-1.5">
+          <span>📲</span>
+          <span>Baixar App</span>
+        </button>
       </div>
 
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-lodo-card border border-lodo-border text-limao hover:border-limao transition">
+      <div class="flex items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-lodo-card border border-lodo-border text-limao hover:border-limao transition shrink-0">
           🔊 Som Ativo
         </button>
 
         <!-- Alternador Cliente / ADM -->
-        <nav class="flex bg-lodo-base p-1.5 rounded-xl border border-lodo-border flex-1 sm:flex-initial">
+        <nav class="flex bg-lodo-base p-1 rounded-xl border border-lodo-border flex-1 sm:flex-initial">
           <button id="btn-mode-client" onclick="switchMode('client')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-limao text-lodo-dark shadow-sm flex items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -114,16 +126,16 @@
 
   <!-- Banner de Lembrete de Horário Próximo (Cliente + ADM) -->
   <div id="upcoming-alert-banner" class="hidden bg-lodo-dark border-b-2 border-limao">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="text-xs sm:text-sm">
         <span class="font-bold text-limao">⏰ Horário Próximo:</span>
         <span id="upcoming-alert-text" class="text-white ml-1"></span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="upcoming-alert-msg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+        <button id="upcoming-alert-msg-btn" type="button" class="px-3 py-2 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
           Abrir Mensagens
         </button>
-        <button type="button" onclick="dismissUpcomingAlert()" class="px-2.5 py-1.5 rounded-lg bg-lodo-card text-white/80 hover:text-white text-xs font-semibold">
+        <button type="button" onclick="dismissUpcomingAlert()" class="px-3 py-2 rounded-lg bg-lodo-card text-white/80 hover:text-white text-xs font-semibold">
           Fechar
         </button>
       </div>
@@ -131,59 +143,59 @@
   </div>
 
   <!-- Conteúdo Principal -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
 
     <!-- ==================== ÁREA DA CLIENTE ==================== -->
-    <section id="view-client" class="space-y-6">
+    <section id="view-client" class="space-y-5 sm:space-y-6">
 
       <!-- Banner Fotográfico Hero -->
-      <div class="relative rounded-2xl overflow-hidden border border-lodo-border shadow-2xl h-44 sm:h-52">
+      <div class="relative rounded-2xl overflow-hidden border border-lodo-border shadow-2xl min-h-44 sm:min-h-56">
         <img 
           src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" 
           alt="Cuidados profissionais para unhas" 
-          class="w-full h-full object-cover object-center"
+          class="w-full h-full object-cover object-center absolute inset-0"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-lodo-dark/95 via-lodo-dark/75 to-transparent flex items-center px-6 sm:px-8">
-          <div class="max-w-md space-y-2">
+        <div class="relative inset-0 bg-gradient-to-r from-lodo-dark/95 via-lodo-dark/80 to-lodo-dark/40 flex items-center px-5 py-6 sm:px-8 min-h-44 sm:min-h-56">
+          <div class="max-w-lg space-y-2">
             <span class="inline-block px-3 py-1 rounded-full bg-limao text-lodo-dark text-[11px] font-bold uppercase tracking-wider">
               ✨ Atendimento Exclusivo
             </span>
-            <h2 class="text-xl sm:text-2xl font-bold text-white leading-snug">
+            <h2 class="text-xl sm:text-3xl font-bold text-white leading-snug">
               Realce a beleza das suas mãos e pés
             </h2>
             <p class="text-xs sm:text-sm text-white/85">
-              Agende seus serviços e fale direto com o estúdio aqui dentro do aplicativo.
+              Agende seus serviços, receba aviso sonoro e fale direto com o estúdio aqui dentro do aplicativo.
             </p>
           </div>
         </div>
       </div>
       
       <!-- Sub-navegação Cliente -->
-      <div class="flex gap-3 border-b border-lodo-border pb-4">
-        <button id="tab-new-booking" onclick="switchClientTab('booking')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition">
+      <div class="flex flex-wrap gap-2.5 border-b border-lodo-border pb-4">
+        <button id="tab-new-booking" onclick="switchClientTab('booking')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center justify-center gap-2 transition">
           <span class="w-2 h-2 rounded-full bg-limao"></span>
           Novo Agendamento
         </button>
-        <button id="tab-my-bookings" onclick="switchClientTab('agenda')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition">
+        <button id="tab-my-bookings" onclick="switchClientTab('agenda')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center justify-center gap-2 transition">
           Minha Agenda &amp; Mensagens
           <span id="client-agenda-badge" class="px-2 py-0.5 text-xs rounded-full bg-limao text-lodo-dark font-bold">0</span>
         </button>
       </div>
 
       <!-- Aba 1: Novo Agendamento -->
-      <div id="client-booking-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="client-booking-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         
         <!-- Seleção de Serviços com Fotos -->
         <div class="lg:col-span-7 space-y-4">
-          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
-            <div class="flex items-center justify-between mb-4">
+          <div class="bg-lodo-card rounded-2xl p-4 sm:p-6 border border-lodo-border shadow-xl">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                   <span class="text-limao">1.</span> Escolha os Serviços
                 </h2>
                 <p class="text-xs text-white/70">Toque nos procedimentos desejados para selecionar</p>
               </div>
-              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-lodo-dark text-limao border border-limao/30">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-lodo-dark text-limao border border-limao/30 shrink-0">
                 Catálogo Ativo
               </span>
             </div>
@@ -196,9 +208,9 @@
 
         <!-- Formulário de Data, Hora e Dados -->
         <div class="lg:col-span-5 space-y-4">
-          <form id="booking-form" onsubmit="handleCreateBooking(event)" class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl space-y-5">
+          <form id="booking-form" onsubmit="handleCreateBooking(event)" class="bg-lodo-card rounded-2xl p-4 sm:p-6 border border-lodo-border shadow-xl space-y-5">
             <div>
-              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 <span class="text-limao">2.</span> Data, Horário &amp; Dados
               </h2>
               <p class="text-xs text-white/70">Preencha para confirmar sua reserva no app</p>
@@ -207,7 +219,7 @@
             <!-- Escolha de Data -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-limao mb-1.5">Data do Atendimento</label>
-              <input type="date" id="booking-date" required onchange="renderTimeSlots()" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none transition" />
+              <input type="date" id="booking-date" required onchange="renderTimeSlots()" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-3 text-base sm:text-sm text-white outline-none transition" />
             </div>
 
             <!-- Grade de Horários -->
@@ -223,11 +235,11 @@
             <div class="space-y-3 pt-2 border-t border-lodo-border">
               <div>
                 <label class="block text-xs font-medium text-white/90 mb-1">Seu Nome Completo</label>
-                <input type="text" id="client-name" required placeholder="Ex: Maria Oliveira" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
+                <input type="text" id="client-name" required placeholder="Ex: Maria Oliveira" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-white/40 outline-none transition" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-white/90 mb-1">Telefone / Contato</label>
-                <input type="tel" id="client-phone" required placeholder="(00) 90000-0000" oninput="maskPhone(this)" maxlength="15" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none transition" />
+                <input type="tel" id="client-phone" required placeholder="(00) 90000-0000" oninput="maskPhone(this)" maxlength="15" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-white/40 outline-none transition" />
               </div>
             </div>
 
@@ -259,15 +271,15 @@
 
       <!-- Aba 2: Minha Agenda (Cliente) -->
       <div id="client-agenda-panel" class="hidden space-y-4">
-        <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
+        <div class="bg-lodo-card rounded-2xl p-4 sm:p-6 border border-lodo-border shadow-xl">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 class="text-lg font-bold text-white">Meus Horários &amp; Mensagens</h2>
               <p class="text-xs text-white/70">Acompanhe seu horário, receba aviso sonoro e converse com o ADM</p>
             </div>
-            <div class="relative w-full sm:w-64">
-              <input type="text" id="search-client-agenda" oninput="renderClientAgenda()" placeholder="Filtrar por nome ou telefone..." class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-white/40 outline-none" />
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-limao absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="relative w-full sm:w-72">
+              <input type="text" id="search-client-agenda" oninput="renderClientAgenda()" placeholder="Filtrar por nome ou telefone..." class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl pl-9 pr-4 py-2.5 text-base sm:text-xs text-white placeholder-white/40 outline-none" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-limao absolute left-3 top-3 sm:top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
               </svg>
             </div>
@@ -282,7 +294,7 @@
     </section>
 
     <!-- ==================== ÁREA DO ADMINISTRADOR (ADM) ==================== -->
-    <section id="view-admin" class="hidden space-y-6">
+    <section id="view-admin" class="hidden space-y-5 sm:space-y-6">
       
       <!-- Resumo Rápido ADM -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -331,7 +343,7 @@
         </div>
         <div class="flex items-center gap-2">
           <label for="reminder-minutes-select" class="text-xs text-white/80">Antecedência:</label>
-          <select id="reminder-minutes-select" onchange="updateReminderMinutes(this.value)" class="bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3 py-2 text-xs font-semibold text-limao outline-none">
+          <select id="reminder-minutes-select" onchange="updateReminderMinutes(this.value)" class="bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3 py-2.5 text-sm sm:text-xs font-semibold text-limao outline-none">
             <option value="15">15 min antes</option>
             <option value="30" selected>30 min antes</option>
             <option value="60">60 min antes</option>
@@ -339,11 +351,11 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         
         <!-- Gestão de Agendamentos (ADM) -->
         <div class="lg:col-span-7 space-y-4">
-          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl">
+          <div class="bg-lodo-card rounded-2xl p-4 sm:p-6 border border-lodo-border shadow-xl">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
@@ -362,7 +374,7 @@
 
         <!-- Gestão de Serviços (ADM) -->
         <div class="lg:col-span-5 space-y-4">
-          <div class="bg-lodo-card rounded-2xl p-5 sm:p-6 border border-lodo-border shadow-xl space-y-5">
+          <div class="bg-lodo-card rounded-2xl p-4 sm:p-6 border border-lodo-border shadow-xl space-y-5">
             <div>
               <h2 class="text-lg font-bold text-white flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-limao"></span>
@@ -376,29 +388,29 @@
               <p class="text-xs font-bold uppercase tracking-wider text-limao">+ Inserir Novo Serviço</p>
               <div>
                 <label class="block text-xs text-white/80 mb-1">Nome do Serviço</label>
-                <input type="text" id="service-name" required placeholder="Ex: Spa dos Pés" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                <input type="text" id="service-name" required placeholder="Ex: Spa dos Pés" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2.5 text-base sm:text-sm text-white placeholder-white/40 outline-none" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs text-white/80 mb-1">Preço (R$)</label>
-                  <input type="number" id="service-price" required min="1" step="0.01" placeholder="45.00" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                  <input type="number" id="service-price" required min="1" step="0.01" placeholder="45.00" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2.5 text-base sm:text-sm text-white placeholder-white/40 outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs text-white/80 mb-1">Duração (min)</label>
-                  <input type="number" id="service-duration" required min="10" step="5" placeholder="45" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 outline-none" />
+                  <input type="number" id="service-duration" required min="10" step="5" placeholder="45" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2.5 text-base sm:text-sm text-white placeholder-white/40 outline-none" />
                 </div>
               </div>
               <div>
                 <label class="block text-xs text-white/80 mb-1">Link da Foto (Opcional)</label>
-                <input type="url" id="service-image" placeholder="https://... (deixe vazio para foto padrão)" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2 text-xs text-white placeholder-white/40 outline-none" />
+                <input type="url" id="service-image" placeholder="https://... (deixe vazio para foto padrão)" class="w-full bg-lodo-base border border-lodo-border focus:border-limao rounded-lg px-3 py-2.5 text-base sm:text-xs text-white placeholder-white/40 outline-none" />
                 <div class="flex flex-wrap gap-1.5 mt-2">
                   <span class="text-[10px] text-white/60 w-full">Ou escolha uma foto pronta:</span>
-                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">💅 Esmaltação</button>
-                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">🦶 Pedicure</button>
-                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2 py-0.5 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">✨ Unha Gel</button>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2.5 py-1 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">💅 Esmaltação</button>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2.5 py-1 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">🦶 Pedicure</button>
+                  <button type="button" onclick="pickPresetImage('https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=400&q=80')" class="text-[10px] px-2.5 py-1 rounded bg-lodo-base hover:border-limao border border-lodo-border text-limao">✨ Unha Gel</button>
                 </div>
               </div>
-              <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+              <button type="submit" class="w-full py-3 px-4 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>
                 </svg>
@@ -422,54 +434,81 @@
   </main>
 
   <!-- Modal de Acesso ADM -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-white flex items-center gap-2">
           <span class="text-limao">🔒</span> Acesso Restrito ADM
         </h3>
-        <button onclick="closeAdminModal()" class="text-white/60 hover:text-white text-xl leading-none">&times;</button>
+        <button onclick="closeAdminModal()" class="text-white/60 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
       <p class="text-xs text-white/80">Área exclusiva da administração. Informe a senha de acesso para continuar.</p>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
-        <input type="password" id="admin-password-input" placeholder="Digite sua senha" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+        <input type="password" id="admin-password-input" placeholder="Digite sua senha" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-3 text-base sm:text-sm text-white outline-none" />
         <div class="flex gap-2">
-          <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-lodo-dark text-white/80 hover:text-white text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold">Entrar no ADM</button>
+          <button type="button" onclick="closeAdminModal()" class="flex-1 py-3 rounded-xl bg-lodo-dark text-white/80 hover:text-white text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold">Entrar no ADM</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal de Mensagens Internas (Cliente <-> ADM) -->
-  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-lodo-border pb-3">
-        <div>
-          <h3 id="chat-modal-title" class="text-base font-bold text-white">Mensagens</h3>
-          <p id="chat-modal-subtitle" class="text-xs text-limao"></p>
+  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-lodo-border pb-3 shrink-0">
+        <div class="min-w-0 pr-2">
+          <h3 id="chat-modal-title" class="text-base font-bold text-white truncate">Mensagens</h3>
+          <p id="chat-modal-subtitle" class="text-xs text-limao truncate"></p>
         </div>
-        <button onclick="closeChatModal()" class="text-white/60 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeChatModal()" class="text-white/60 hover:text-white text-2xl leading-none px-1.5">&times;</button>
       </div>
 
-      <div id="chat-messages-box" class="bg-lodo-dark rounded-xl p-3 border border-lodo-border h-64 overflow-y-auto space-y-2.5 text-xs">
+      <div id="chat-messages-box" class="bg-lodo-dark rounded-xl p-3 border border-lodo-border flex-1 min-h-48 max-h-[52dvh] overflow-y-auto space-y-2.5 text-xs">
         <!-- Mensagens renderizadas via JS -->
       </div>
 
-      <form onsubmit="handleSendChatMessage(event)" class="flex gap-2">
-        <input type="text" id="chat-message-input" required placeholder="Escreva sua mensagem..." class="flex-1 bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/40 outline-none" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+      <form onsubmit="handleSendChatMessage(event)" class="flex gap-2 shrink-0">
+        <input type="text" id="chat-message-input" required placeholder="Escreva sua mensagem..." class="flex-1 min-w-0 bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-3.5 py-3 text-base sm:text-xs text-white placeholder-white/40 outline-none" />
+        <button type="submit" class="px-4 py-3 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition shrink-0">
           Enviar
         </button>
       </form>
     </div>
   </div>
 
+  <!-- Modal de Baixar / Instalar App -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-lodo-card border-2 border-limao rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="text-limao">📲</span> Baixar LimeNails Studio
+        </h3>
+        <button onclick="closeInstallModal()" class="text-white/60 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+      <p id="install-modal-desc" class="text-xs sm:text-sm text-white/85 leading-relaxed">
+        Adicione o aplicativo na tela inicial do seu celular ou baixe uma cópia do arquivo do app para abrir quando quiser.
+      </p>
+      <div class="bg-lodo-dark/80 rounded-xl p-3.5 border border-lodo-border text-xs text-white/80 space-y-1.5">
+        <p><strong class="text-limao">Android / Chrome:</strong> toque nos 3 pontinhos (⋮) &gt; <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.</p>
+        <p><strong class="text-limao">iPhone / Safari:</strong> toque em <strong>Compartilhar</strong> &gt; <strong>Adicionar à Tela de Início</strong>.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button type="button" onclick="downloadAppHtmlFile()" class="flex-1 py-3 px-4 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+          ⬇️ Baixar Arquivo (.html)
+        </button>
+        <button type="button" onclick="closeInstallModal()" class="py-3 px-4 rounded-xl bg-lodo-dark text-white/80 hover:text-white text-xs font-semibold">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Container de Notificações (Toast) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-3.5 left-3.5 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-xs w-auto sm:w-full pointer-events-none"></div>
 
   <!-- Rodapé -->
-  <footer class="border-t border-lodo-border bg-lodo-dark py-4 text-center text-xs text-white/60">
+  <footer class="border-t border-lodo-border bg-lodo-dark py-4 text-center text-xs text-white/60 px-4">
     LimeNails Studio &copy; 2026 — Agendamento &amp; Mensagens no App
   </footer>
 
@@ -551,8 +590,9 @@
     let knownBookingIds = new Set();
     let knownMessageCountByBooking = new Map();
     let clientAlertedBookingIds = new Set();
+    let deferredInstallPrompt = null;
 
-    // ==================== INICIALIZAÇÃO & FIREBASE ====================
+    // ==================== INICIALIZAÇÃO, INSTALAÇÃO & FIREBASE ====================
     document.addEventListener('DOMContentLoaded', () => {
       loadPreferences();
       setDefaultDate();
@@ -560,6 +600,42 @@
       checkUpcomingClientAlert();
       setInterval(checkUpcomingClientAlert, 30000);
     });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function handleInstallAppClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('App instalado no seu dispositivo!', 'success');
+          return;
+        }
+      }
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    function downloadAppHtmlFile() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'LimeNails-Studio.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Arquivo LimeNails-Studio.html baixado!', 'success');
+    }
 
     function loadPreferences() {
       const savedReminder = localStorage.getItem(STORAGE_KEYS.REMINDER_MIN);
@@ -713,21 +789,21 @@
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
 
-        const notes = type === 'client' ? [659.25, 880] : [523.25, 659.25, 783.99];
+        const notes = type === 'client' ? [659.25, 880, 659.25, 880] : [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
 
-          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.13);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.15);
 
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.14);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.16);
         });
       } catch (e) {
         // Ignora bloqueio de áudio antes da primeira interação do usuário
@@ -861,13 +937,13 @@
       if (tab === 'booking') {
         bookingPanel.classList.remove('hidden');
         agendaPanel.classList.add('hidden');
-        tabBooking.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition';
-        tabAgenda.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition';
+        tabBooking.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center justify-center gap-2 transition';
+        tabAgenda.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center justify-center gap-2 transition';
       } else {
         bookingPanel.classList.add('hidden');
         agendaPanel.classList.remove('hidden');
-        tabAgenda.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center gap-2 transition';
-        tabBooking.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center gap-2 transition';
+        tabAgenda.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card border-2 border-limao text-white flex items-center justify-center gap-2 transition';
+        tabBooking.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-semibold bg-lodo-card/60 border border-lodo-border text-white/80 hover:text-white flex items-center justify-center gap-2 transition';
         renderClientAgenda();
       }
     }
@@ -898,12 +974,12 @@
         const imgUrl = srv.image || FALLBACK_IMAGE;
         return `
           <div onclick="toggleServiceSelection('${srv.id}')" 
-               class="cursor-pointer rounded-xl p-3 border-2 transition-all duration-200 flex items-center justify-between gap-3.5 group ${
+               class="cursor-pointer rounded-xl p-3 border-2 transition-all duration-200 flex items-center justify-between gap-3 group ${
                  isSelected 
                    ? 'bg-lodo-hover border-limao shadow-md shadow-limao/15' 
                    : 'bg-lodo-dark/60 border-lodo-border hover:border-limao/50'
                }">
-            <div class="flex items-center gap-3.5 min-w-0">
+            <div class="flex items-center gap-3 min-w-0">
               <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-lodo-border">
                 <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(srv.name)}" onerror="this.src='${FALLBACK_IMAGE}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 <div class="absolute top-1.5 left-1.5 w-5 h-5 rounded-md flex items-center justify-center border transition ${
@@ -922,7 +998,7 @@
             </div>
 
             <div class="text-right shrink-0 pl-1">
-              <span class="text-base font-bold text-limao">${formatCurrency(srv.price)}</span>
+              <span class="text-sm sm:text-base font-bold text-limao">${formatCurrency(srv.price)}</span>
               <p class="text-[10px] text-white/60 mt-0.5">${isSelected ? 'Selecionado' : 'Adicionar'}</p>
             </div>
           </div>
@@ -978,7 +1054,7 @@
         if (isOccupied) {
           return `
             <button type="button" disabled title="Horário já reservado"
-              class="py-2 px-2 rounded-lg text-xs font-medium bg-lodo-dark/40 border border-lodo-border/40 text-white/30 line-through cursor-not-allowed">
+              class="py-2.5 px-2 rounded-lg text-xs font-medium bg-lodo-dark/40 border border-lodo-border/40 text-white/30 line-through cursor-not-allowed">
               ${time}
             </button>
           `;
@@ -986,7 +1062,7 @@
 
         return `
           <button type="button" onclick="selectTimeSlot('${time}')"
-            class="py-2 px-2 rounded-lg text-xs font-semibold border transition ${
+            class="py-2.5 px-2 rounded-lg text-xs font-semibold border transition ${
               isPicked
                 ? 'bg-limao text-lodo-dark border-limao shadow-sm'
                 : 'bg-lodo-dark text-white border-lodo-border hover:border-limao'
@@ -1115,9 +1191,9 @@
                 ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(String(s))}</span>`).join('')}
               </div>
             </div>
-            <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
+            <div class="pt-2.5 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
               <span>Duração: ~${bk.totalDuration} min</span>
-              <button onclick="openChatModal('${bk.id}', 'client')" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold transition">
+              <button onclick="openChatModal('${bk.id}', 'client')" class="px-3.5 py-2 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark font-bold text-xs transition">
                 Mensagens (${msgCount})
               </button>
             </div>
@@ -1253,7 +1329,7 @@
               </div>
               <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
                 <button onclick="openChatModal('${bk.id}', 'admin')" 
-                  class="px-3 py-1.5 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition">
+                  class="px-3.5 py-2 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition">
                   Mensagens (${msgCount})
                 </button>
                 <button onclick="deleteBooking('${bk.id}')" 
@@ -1283,7 +1359,7 @@
               </div>
             </div>
             <button onclick="deleteService('${srv.id}')" title="Excluir Serviço"
-              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold transition flex items-center gap-1">
+              class="shrink-0 px-2.5 py-2 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold transition flex items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
               </svg>
