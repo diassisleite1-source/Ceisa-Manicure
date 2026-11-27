@@ -106,16 +106,19 @@
     </div>
   </header>
 
-  <!-- Banner de Lembrete de Horário Próximo -->
+  <!-- Banner de Lembrete de Horário Próximo (Cliente + ADM) -->
   <div id="upcoming-alert-banner" class="hidden bg-lodo-dark border-b-2 border-limao">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="text-xs sm:text-sm">
         <span class="font-bold text-limao">⏰ Horário Próximo:</span>
         <span id="upcoming-alert-text" class="text-white ml-1"></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="upcoming-alert-wa-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
-          Enviar WhatsApp
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="upcoming-alert-client-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold transition">
+          Alerta Cliente
+        </button>
+        <button id="upcoming-alert-adm-btn" type="button" class="px-3 py-1.5 rounded-lg bg-limao-light hover:bg-limao text-lodo-dark text-xs font-bold transition">
+          Alerta ADM
         </button>
         <button type="button" onclick="dismissUpcomingAlert()" class="px-2.5 py-1.5 rounded-lg bg-lodo-card text-white/80 hover:text-white text-xs font-semibold">
           Fechar
@@ -228,7 +231,7 @@
             <!-- Opção de envio automático ao WhatsApp -->
             <label class="flex items-center gap-2.5 bg-lodo-dark/70 p-3 rounded-xl border border-lodo-border cursor-pointer">
               <input type="checkbox" id="auto-whatsapp-check" checked class="w-4 h-4 accent-[#A3E635] rounded cursor-pointer" />
-              <span class="text-xs text-white/90">Abrir WhatsApp do estúdio com comando / ao confirmar</span>
+              <span class="text-xs text-white/90">Abrir WhatsApp do ADM com /agendado ao confirmar</span>
             </label>
 
             <!-- Resumo do Pedido -->
@@ -326,8 +329,8 @@
       <!-- Configuração de Antecedência do Aviso -->
       <div class="bg-lodo-card rounded-2xl p-4 sm:p-5 border border-lodo-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-white">Aviso de Horário Próximo (Página Aberta)</h3>
-          <p class="text-xs text-white/70">Exibe alerta na tela e prepara mensagem com / para 84988251134 antes do horário marcado.</p>
+          <h3 class="text-sm font-bold text-white">Alerta de Horário Próximo (Cliente + ADM)</h3>
+          <p class="text-xs text-white/70">Avisa quando o horário estiver perto para enviar lembrete à cliente e ao ADM (84988251134).</p>
         </div>
         <div class="flex items-center gap-2">
           <label for="reminder-minutes-select" class="text-xs text-white/80">Avisar com:</label>
@@ -569,37 +572,68 @@
       dateInput.value = formatted;
     }
 
-    // ==================== WHATSAPP COM "/" DE ACORDO COM O PREÇO ====================
-    function buildWhatsAppMessage(booking, isReminder = false) {
-      const commandTag = isReminder ? '/lembrete' : '/agendamento';
-      const priceValue = Number(booking.totalPrice || 0);
-      const priceTag = `/preco ${priceValue.toFixed(2).replace('.', ',')}`;
-
-      const servicesWithPrices = (booking.services || []).map(item => {
-        if (typeof item === 'object' && item !== null) {
-          return `${item.name} (${formatCurrency(item.price)})`;
-        }
-        return String(item);
-      });
-
-      const lines = [
-        `${commandTag} ${priceTag}`,
-        `Cliente: ${booking.clientName}`,
-        `WhatsApp: ${booking.clientPhone}`,
-        `Data: ${formatDateBR(booking.date)}`,
-        `Horario: ${booking.time}`,
-        `Servicos: ${servicesWithPrices.join(', ')}`,
-        `Duracao: ~${booking.totalDuration} min`,
-        `Valor Total: ${formatCurrency(priceValue)}`
-      ];
-
-      return encodeURIComponent(lines.join('\n'));
+    // ==================== MENSAGENS WHATSAPP (AGENDADO, CLIENTE E ADM) ====================
+    function normalizePhoneBR(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('55') && digits.length >= 12) return digits;
+      return `55${digits}`;
     }
 
-    function openWhatsAppForBooking(bookingId, isReminder = false) {
+    function buildWhatsAppMessage(booking, targetType = 'adm') {
+      const priceValue = Number(booking.totalPrice || 0);
+      const priceTag = `/preco ${priceValue.toFixed(2).replace('.', ',')}`;
+      const servicesText = (booking.services || []).map(item => String(item)).join(', ');
+
+      if (targetType === 'client_alert') {
+        return encodeURIComponent([
+          `/alerta ${priceTag}`,
+          `Ola ${booking.clientName}, seu horario esta proximo!`,
+          `Dia: ${formatDateBR(booking.date)}`,
+          `Hora: ${booking.time}`,
+          `Servicos: ${servicesText}`,
+          `Valor: ${formatCurrency(priceValue)}`
+        ].join('\n'));
+      }
+
+      if (targetType === 'adm_alert') {
+        return encodeURIComponent([
+          `/alerta_adm ${priceTag}`,
+          `Horario proximo da cliente ${booking.clientName}!`,
+          `WhatsApp: ${booking.clientPhone}`,
+          `Dia: ${formatDateBR(booking.date)}`,
+          `Hora: ${booking.time}`,
+          `Servicos: ${servicesText}`,
+          `Valor: ${formatCurrency(priceValue)}`
+        ].join('\n'));
+      }
+
+      return encodeURIComponent([
+        `/agendado ${priceTag}`,
+        `Agendado com sucesso!`,
+        `Cliente: ${booking.clientName}`,
+        `WhatsApp: ${booking.clientPhone}`,
+        `Dia: ${formatDateBR(booking.date)}`,
+        `Hora: ${booking.time}`,
+        `Servicos: ${servicesText}`,
+        `Valor: ${formatCurrency(priceValue)}`
+      ].join('\n'));
+    }
+
+    function openWhatsAppForBooking(bookingId, targetType = 'adm') {
       const booking = bookings.find(b => b.id === bookingId);
       if (!booking) return;
-      const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(booking, isReminder)}`;
+
+      let phone = ADMIN_WHATSAPP_NUMBER;
+      if (targetType === 'client_alert') {
+        phone = normalizePhoneBR(booking.clientPhone);
+        if (!phone) {
+          showToast('Telefone da cliente inválido para WhatsApp.', 'error');
+          return;
+        }
+      }
+
+      const url = `https://wa.me/${phone}?text=${buildWhatsAppMessage(booking, targetType)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
@@ -631,16 +665,16 @@
       const minutesLeft = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60000));
 
       document.getElementById('upcoming-alert-text').textContent =
-        `${upcoming.clientName} às ${upcoming.time} (em ~${minutesLeft} min) — ${formatCurrency(upcoming.totalPrice)}.`;
+        `${upcoming.clientName} em ${formatDateBR(upcoming.date)} às ${upcoming.time} (em ~${minutesLeft} min) — ${formatCurrency(upcoming.totalPrice)}.`;
 
-      const waBtn = document.getElementById('upcoming-alert-wa-btn');
-      waBtn.onclick = () => openWhatsAppForBooking(upcoming.id, true);
+      document.getElementById('upcoming-alert-client-btn').onclick = () => openWhatsAppForBooking(upcoming.id, 'client_alert');
+      document.getElementById('upcoming-alert-adm-btn').onclick = () => openWhatsAppForBooking(upcoming.id, 'adm_alert');
 
       banner.classList.remove('hidden');
 
       if (!notifiedBookingIds.has(upcoming.id)) {
         notifiedBookingIds.add(upcoming.id);
-        showToast(`Atendimento de ${upcoming.clientName} às ${upcoming.time} está próximo!`, 'info');
+        showToast(`Alerta: ${upcoming.clientName} às ${upcoming.time} está próximo!`, 'info');
       }
     }
 
@@ -903,7 +937,7 @@
       switchClientTab('agenda');
 
       if (shouldSendWhatsApp) {
-        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking, false)}`;
+        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking, 'adm')}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
       }
     }
@@ -949,8 +983,8 @@
           </div>
           <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
             <span>Duração: ~${bk.totalDuration} min</span>
-            <button onclick="openWhatsAppForBooking('${bk.id}', false)" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
-              Enviar /
+            <button onclick="openWhatsAppForBooking('${bk.id}', 'client_alert')" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
+              Alerta Cliente /
             </button>
           </div>
         </div>
@@ -997,9 +1031,13 @@
               </p>
             </div>
             <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-              <button onclick="openWhatsAppForBooking('${bk.id}', true)" 
-                class="px-3.5 py-2 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                WhatsApp /
+              <button onclick="openWhatsAppForBooking('${bk.id}', 'client_alert')" 
+                class="px-3 py-1.5 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition">
+                Alerta Cliente /
+              </button>
+              <button onclick="openWhatsAppForBooking('${bk.id}', 'adm_alert')" 
+                class="px-3 py-1.5 rounded-xl bg-limao-light/20 hover:bg-limao-light text-limao-light hover:text-lodo-dark border border-limao-light/40 text-xs font-bold transition">
+                Alerta ADM /
               </button>
               <button onclick="deleteBooking('${bk.id}')" 
                 class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
