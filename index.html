@@ -207,6 +207,12 @@
               </div>
             </div>
 
+            <!-- Opção de envio automático ao WhatsApp -->
+            <label class="flex items-center gap-2.5 bg-lodo-dark/70 p-3 rounded-xl border border-lodo-border cursor-pointer">
+              <input type="checkbox" id="auto-whatsapp-check" checked class="w-4 h-4 accent-[#A3E635] rounded cursor-pointer" />
+              <span class="text-xs text-white/90">Abrir WhatsApp do estúdio automaticamente ao confirmar</span>
+            </label>
+
             <!-- Resumo do Pedido -->
             <div class="bg-lodo-dark/80 rounded-xl p-4 border border-lodo-border space-y-2">
               <div class="flex justify-between text-xs text-white/70">
@@ -416,6 +422,7 @@
       BOOKINGS: 'limenails_bookings_v2'
     };
 
+    const ADMIN_WHATSAPP_NUMBER = '5584988251134';
     const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80';
 
     const DEFAULT_SERVICES = [
@@ -506,6 +513,29 @@
       const dateInput = document.getElementById('booking-date');
       dateInput.min = formatted;
       dateInput.value = formatted;
+    }
+
+    // ==================== WHATSAPP ====================
+    function buildWhatsAppMessage(booking) {
+      const lines = [
+        '💅 *NOVO AGENDAMENTO — LIMENAILS STUDIO*',
+        '',
+        `👤 *Cliente:* ${booking.clientName}`,
+        `📱 *WhatsApp:* ${booking.clientPhone}`,
+        `📅 *Data:* ${formatDateBR(booking.date)}`,
+        `⏰ *Horário:* ${booking.time}`,
+        `✨ *Serviços:* ${booking.services.join(', ')}`,
+        `⏱ *Duração:* ~${booking.totalDuration} min`,
+        `💰 *Total:* ${formatCurrency(booking.totalPrice)}`
+      ];
+      return encodeURIComponent(lines.join('\n'));
+    }
+
+    function openWhatsAppForBooking(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(booking)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     // ==================== NAVEGAÇÃO ENTRE MODOS ====================
@@ -609,7 +639,6 @@
                    : 'bg-lodo-dark/60 border-lodo-border hover:border-limao/50'
                }">
             <div class="flex items-center gap-3.5 min-w-0">
-              <!-- Foto do Serviço -->
               <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-lodo-border">
                 <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(srv.name)}" onerror="this.src='${FALLBACK_IMAGE}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 <div class="absolute top-1.5 left-1.5 w-5 h-5 rounded-md flex items-center justify-center border transition ${
@@ -619,7 +648,6 @@
                 </div>
               </div>
               
-              <!-- Detalhes -->
               <div class="min-w-0">
                 <h3 class="text-sm font-semibold text-white leading-snug line-clamp-2">${escapeHTML(srv.name)}</h3>
                 <span class="inline-flex items-center gap-1 text-xs text-white/70 mt-1">
@@ -721,6 +749,7 @@
       const time = document.getElementById('selected-time').value;
       const clientName = document.getElementById('client-name').value.trim();
       const clientPhone = document.getElementById('client-phone').value.trim();
+      const shouldSendWhatsApp = document.getElementById('auto-whatsapp-check').checked;
 
       if (!time) {
         showToast('Escolha um horário disponível!', 'error');
@@ -761,6 +790,11 @@
       renderAll();
       showToast('Agendamento confirmado com sucesso!', 'success');
       switchClientTab('agenda');
+
+      if (shouldSendWhatsApp) {
+        const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(newBooking)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
     }
 
     function renderClientAgenda() {
@@ -802,9 +836,11 @@
               ${bk.services.map(s => `<span class="text-[11px] bg-lodo-card px-2 py-0.5 rounded-md border border-lodo-border text-white/90">${escapeHTML(s)}</span>`).join('')}
             </div>
           </div>
-          <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between text-[11px] text-white/60">
+          <div class="pt-2 border-t border-lodo-border/60 flex items-center justify-between gap-2 text-[11px] text-white/60">
             <span>Duração: ~${bk.totalDuration} min</span>
-            <span class="text-limao font-medium">● Confirmado</span>
+            <button onclick="openWhatsAppForBooking('${bk.id}')" class="px-2.5 py-1 rounded-lg bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark font-semibold transition">
+              Enviar WhatsApp
+            </button>
           </div>
         </div>
       `).join('');
@@ -849,13 +885,19 @@
                 Valor: <strong class="text-white">${formatCurrency(bk.totalPrice)}</strong> • Duração: ${bk.totalDuration} min
               </p>
             </div>
-            <button onclick="deleteBooking('${bk.id}')" 
-              class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-              </svg>
-              Excluir Agendamento
-            </button>
+            <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+              <button onclick="openWhatsAppForBooking('${bk.id}')" 
+                class="px-3.5 py-2 rounded-xl bg-limao/20 hover:bg-limao text-limao hover:text-lodo-dark border border-limao/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                WhatsApp
+              </button>
+              <button onclick="deleteBooking('${bk.id}')" 
+                class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                Excluir Agendamento
+              </button>
+            </div>
           </div>
         `).join('');
       }
