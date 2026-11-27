@@ -390,12 +390,9 @@
         </h3>
         <button onclick="closeAdminModal()" class="text-white/60 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-white/80">Digite a senha do painel administrativo para gerenciar agendamentos e serviços.</p>
-      <div class="bg-lodo-dark/80 px-3 py-2 rounded-lg border border-lodo-border text-xs text-limao">
-        Senha padrão de demonstração: <strong class="underline">1234</strong>
-      </div>
+      <p class="text-xs text-white/80">Área exclusiva da administração. Informe a senha de acesso para continuar.</p>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
-        <input type="password" id="admin-password-input" placeholder="Digite a senha (1234)" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+        <input type="password" id="admin-password-input" placeholder="Digite sua senha" class="w-full bg-lodo-dark border border-lodo-border focus:border-limao rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
         <div class="flex gap-2">
           <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-lodo-dark text-white/80 hover:text-white text-xs font-semibold">Cancelar</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-limao hover:bg-limao-vibrant text-lodo-dark text-xs font-bold">Entrar no ADM</button>
@@ -558,7 +555,7 @@
         switchMode('admin');
         showToast('Acesso administrativo liberado!', 'success');
       } else {
-        showToast('Senha incorreta! Use 1234.', 'error');
+        showToast('Senha incorreta! Acesso negado.', 'error');
       }
     }
 
